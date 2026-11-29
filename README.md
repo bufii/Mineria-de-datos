@@ -146,4 +146,4 @@ Presentació de la defensa (HTML interactiu, versió clara i fosca; s'obre amb e
 
 ## Declaració d'ús de la IA
 
-Hem fet servir un assistent d'IA generativa (Claude, d'Anthropic) com a suport per escriure i depurar els scripts d'R, generar les figures i redactar l'informe i la presentació. Totes les decisions metodològiques (preprocessament, protocol de validació, models i combinació final) les hem revisat i contrastat amb la teoria i els laboratoris de l'assignatura, i els mètodes utilitzats són exclusivament els vistos a classe. Els resultats es poden reproduir executant `Scripts/executar_tot.R`.
+Hem emprat un assistent d'IA generativa (Claude, d'Anthropic) únicament com a eina de suport tècnic per adaptar els scripts de classe al nostre problema, organitzar i gestionar el repositori de GitHub, depurar codi en R, generar figures i ajudar en la revisió i redacció del nostre informe i de l'HTML de la presentació. Tots els resultats es poden reproduir executant `Scripts/executar_tot.R.`
