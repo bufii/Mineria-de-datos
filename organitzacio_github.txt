@@ -1,0 +1,212 @@
+================================================================================
+ COM ORGANITZAR EL GITHUB DEL PROJECTE (competició Kaggle - regressió)
+================================================================================
+
+L'enunciat de la defensa diu que TOTS els models que hem provat i el model
+guanyador han d'estar documentats al GitHub del grup (scripts d'R comentats), i
+que a la portada de la presentació hi ha d'haver l'enllaç directe. Aquesta guia
+diu què pujar, on posar cada cosa i com s'ha d'executar perquè qualsevol persona
+(el professor) ho entengui i ho pugui reproduir.
+
+
+--------------------------------------------------------------------------------
+ 1. ESTRUCTURA DEL REPOSITORI
+--------------------------------------------------------------------------------
+Mantenim exactament els mateixos noms de carpeta que tenim en local. Els scripts
+busquen les dades a "../Dades i explicacions" respecte de la carpeta Scripts; si
+canviem els noms, deixen de funcionar.
+
+  Mineria-de-datos/
+  |-- README.md                        <- portada (vegeu l'apartat 6)
+  |-- .gitignore                       <- què NO es puja (apartat 7)
+  |
+  |-- Scripts/                         <- tot el codi, en ordre d'execució
+  |   |-- 00_funcions_comunes.R        funcions compartides + protocol de validació
+  |   |-- 01_preprocessing.R           EDA, neteja, missings, outliers, FE, particions
+  |   |-- 02_knn.R                     KNN (bàsic del lab + KNN ponderat)
+  |   |-- 03_cart.R                    arbre de decisió (rpart, poda per cp)
+  |   |-- 04_random_forest.R           bagging i Random Forest (ranger)
+  |   |-- 05_xgboost.R                 XGBoost (5 variants del target)
+  |   |-- 06_gbm.R                     GBM (paquet gbm)
+  |   |-- 07_ensemble.R                comparació + MODEL GUANYADOR (ensemble)
+  |   `-- 08_figures_informe.R         figures i taules per a l'informe LaTeX
+  |
+  `-- Dades i explicacions/
+      |-- train.csv, test.csv          dades de Kaggle (originals, sense tocar)
+      |-- datasetdescription.txt       descripció de les variables (Kaggle)
+      |-- overviewcompeticio.txt       enunciat de la competició
+      |-- Intrucciones-Defensa-Proyecto.pdf
+      |
+      |-- dades_preprocessades.rds     <- SORTIDA de 01 (la llegeixen 02-08)
+      |-- train_preprocessat.csv       <- SORTIDA de 01 (versió llegible)
+      |-- test_preprocessat.csv        <- SORTIDA de 01
+      |-- metadata_preprocessat.csv    <- metadades de la base final (defensa S3)
+      |-- informe_preprocessing.pdf    <- gràfics del preprocessament
+      |
+      |-- resultats_models/            <- SORTIDES de 02-07
+      |   |-- knn.rds, cart.rds, random_forest.rds, bagging.rds,
+      |   |   xgb_brut.rds, xgb_arrel.rds, xgb_log.rds, xgb_gamma.rds,
+      |   |   xgb_taxa.rds, gbm.rds    (hiperparàmetres, taula de tuning, KPIs,
+      |   |                              prediccions OOF i prediccions de test)
+      |   |-- ensemble.rds             (pesos, etapes, OOF final)
+      |   |-- resum_models.csv         <- TAULA RESUM DE TOTS ELS MODELS (defensa S5)
+      |   `-- *_grafics.pdf            un PDF de gràfics per model
+      |
+      |-- submissions/                 <- un CSV per model + submission_final.csv
+      |
+      `-- informe_models/              <- informe en LaTeX (08 + compilació)
+          |-- informe_models.tex
+          |-- informe_models.pdf
+          |-- figures/
+          `-- taules/
+
+Ocupa uns 25 MB en total. Cap fitxer passa del límit de 100 MB de GitHub, així
+que es pot pujar tot sense Git LFS.
+
+
+--------------------------------------------------------------------------------
+ 2. ORDRE D'EXECUCIÓ I QUÈ FA CADA SCRIPT
+--------------------------------------------------------------------------------
+Tots s'executen des de la carpeta Scripts (amb Rscript o obrint-los a RStudio).
+Cada script carrega el que ha deixat l'anterior: s'han d'executar en ordre.
+
+  Script                  Entrada                      Sortida principal               Temps*
+  ----------------------  ---------------------------  ------------------------------  -------
+  01_preprocessing.R      train.csv, test.csv          dades_preprocessades.rds        ~1,5 min
+  02_knn.R                dades_preprocessades.rds     resultats_models/knn.rds        ~1 min
+  03_cart.R               "                            resultats_models/cart.rds       <1 min
+  04_random_forest.R      "                            random_forest.rds, bagging.rds  ~4 min
+  05_xgboost.R            "                            xgb_*.rds (5 variants)          ~25 min
+  06_gbm.R                "                            gbm.rds                         ~20 min
+  07_ensemble.R           tots els .rds + train/test   submission_final.csv            segons
+  08_figures_informe.R    tots els .rds                informe_models/figures, taules  segons
+  (*) en un portàtil de 12 nuclis.
+
+  Després de 08: compilar informe_models/informe_models.tex (pdflatex o Overleaf;
+  cal pujar-hi també les carpetes figures/ i taules/).
+
+  00_funcions_comunes.R no s'executa sol: el carreguen 02-08 amb source().
+
+
+--------------------------------------------------------------------------------
+ 3. RESULTATS (per posar al README)
+--------------------------------------------------------------------------------
+RMSE en euros. "Test intern" = el 20% que reservem i que el model no veu.
+"OOF" = validació creuada 10-fold sobre tot el train (la nostra estimació
+principal). La taula completa es regenera a resultats_models/resum_models.csv.
+
+  Model                    Test intern   OOF 10-fold
+  -----------------------  -----------   -----------
+  Ensemble final (NNLS)        146,7         157,6     <- MODEL GUANYADOR
+  GBM                          152,0         163,0
+  XGBoost (arrel y)            150,6         163,4
+  XGBoost (log y)              156,8         164,4
+  XGBoost (gamma)              152,6         164,6
+  XGBoost (y)                  154,4         165,2
+  Random Forest                161,6         177,7
+  XGBoost (despesa/nit)        166,3         180,6
+  Bagging                      167,7         186,6
+  KNN ponderat                 205,4         221,1
+  CART                         211,4         230,2
+
+  Kaggle (leaderboard públic): ensemble 187,58 | GBM 184,65.
+  Està explicat a la secció 7 de l'informe: és variabilitat de la mostra del test.
+
+
+--------------------------------------------------------------------------------
+ 4. ON TROBAR CADA COSA QUE DEMANA LA DEFENSA
+--------------------------------------------------------------------------------
+  Secció de la presentació             On és al repositori
+  -----------------------------------  --------------------------------------------
+  S3 Preprocessing (missings,          01_preprocessing.R (seccions 3-7) i
+     outliers, duplicats, AED)         informe_preprocessing.pdf
+  S3 Feature engineering + metadata    01_preprocessing.R (secció 8-9) i
+                                       metadata_preprocessat.csv
+  S4 Política train / test / valid.    00_funcions_comunes.R (capçalera) i
+                                       01_preprocessing.R (secció 10)
+  S5 Resultats de cada model           02 ... 06 + resultats_models/*_grafics.pdf
+  S5 Taula resum de tots els models    resultats_models/resum_models.csv
+  S6 Model guanyador i paràmetres      07_ensemble.R, ensemble.rds i informe (sec. 6)
+  Verificació de no overfitting        "train intern vs test intern" a cada script
+                                       i figura fig_comparacio_models.pdf
+
+
+--------------------------------------------------------------------------------
+ 5. DEPENDÈNCIES (versions amb què s'ha executat)
+--------------------------------------------------------------------------------
+  R 4.5.0
+  caret 7.0.1, mice 3.19.0, VIM 7.3.1, naniar 1.1.0, DataExplorer 0.9.0,
+  EnvStats 3.1.0, Rlof 1.1.3, vcd 1.4.13, corrplot 0.95, e1071 1.7.17,
+  fastDummies 1.7.6, ranger 0.18.0, rpart 4.1.24, rpart.plot 3.1.4,
+  xgboost 3.2.1.1, gbm 2.3.1, nnls 1.6
+
+  Nota: xgboost 3.x canvia alguns arguments respecte de la 1.x (p. ex. "evals"
+  en lloc de "watchlist"). Els scripts estan fets per a la 3.x.
+  Llavor fixa a tot arreu (SEED = 123): els resultats són reproduïbles.
+
+
+--------------------------------------------------------------------------------
+ 6. PROPOSTA DE README.md
+--------------------------------------------------------------------------------
+  # Predicció de la despesa turística (GASTOFI_TOTAL) - Grup 5
+  **Assignatura:** Mètodes Estadístics per a la Mineria de Dades (UPC-UB), 2025-26
+  **Integrants:** Martí Casals Anglada, Ernest Juncosa Padrós, David Fornons Mateu, Daniela Mary Pertegás Herrera i Joel Filella Santamaría
+
+  ## Objectiu
+  Predir la despesa total d'un viatge a partir de les seves característiques i
+  les del viatger, minimitzant l'RMSE.
+
+  ## Metodologia (CRISP-DM)
+  1. Preprocessament: missings estructurals -> "No aplica", MICE per als
+     genuïns, outliers conservats, enginyeria de variables.
+  2. Models de l'assignatura: KNN, CART, Bagging/Random Forest, XGBoost, GBM.
+  3. Validació: hold-out 80/20 + 10-fold CV (mateixes particions per a tots).
+  4. Model guanyador: ensemble NNLS (SuperLearner) + regla de duplicats exactes.
+
+  ## Com executar-ho
+  Obrir la carpeta Scripts i executar en ordre de 01 a 08 (vegeu la taula de temps).
+
+  ## Resultats
+  (taula de l'apartat 3)
+
+  ## Informe
+  Dades i explicacions/informe_models/informe_models.pdf
+
+
+--------------------------------------------------------------------------------
+ 7. QUÈ NO PUJAR (.gitignore)
+--------------------------------------------------------------------------------
+  # Material de classe (no és nostre)
+  Teoria de classe/
+  # Fitxers temporals
+  .DS_Store
+  .Rhistory
+  .RData
+  .Rproj.user/
+  *.aux
+  *.log
+  *.out
+  *.toc
+
+  Important: els scripts només fan servir train.csv i test.csv, els fitxers de la
+  competició, i és millor que no hi hagi cap dubte sobre fuites de dades.
+
+
+--------------------------------------------------------------------------------
+ 8. CONSELLS PERQUÈ S'ENTENGUI BÉ
+--------------------------------------------------------------------------------
+  * Cada script té una capçalera que explica d'on surt el mètode a la teoria
+    (apunts, diapositives o laboratori), què fa i quines són les entrades i les
+    sortides. Si algú obre només un script, ha de poder entendre'l.
+  * Feu commits petits i amb missatges clars, un per fase, per exemple:
+      "Preprocessament: missings estructurals i MICE"
+      "KNN ponderat amb selecció de variables per CV"
+      "Ensemble NNLS + regla de duplicats"
+    Així l'historial també explica com ha evolucionat el projecte (els
+    checkpoints compten a l'avaluació de treball en equip).
+  * Poseu l'enllaç al repositori a la portada de la presentació (ho demana
+    l'enunciat) i comproveu que el repositori sigui públic o que el professor
+    hi tingui accés.
+  * Declaració d'ús de la IA: l'enunciat demana una diapositiva específica. Hi
+    ha d'anar quines eines s'han fet servir i per a què (codi, redacció...).
+    També la podeu posar en un apartat del README.

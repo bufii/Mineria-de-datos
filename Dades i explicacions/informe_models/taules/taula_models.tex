@@ -1,0 +1,17 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model & Train intern & CV intern & Test intern & OOF 10-fold & sd folds & MAE OOF & $R^2$ OOF
+\\ \midrule
+\textbf{Ensemble final} & -- & -- & 146,7 & \textbf{157,6} & -- & 79,0 & 0,920 \\
+GBM & 44,8 & 169,6 & 152,0 & 163,0 & 20,3 & 82,5 & 0,915 \\
+XGBoost ($\sqrt{y}$) & 74,3 & 169,5 & 150,6 & 163,4 & 25,4 & 82,0 & 0,914 \\
+XGBoost ($\log y$) & 92,3 & 170,8 & 156,8 & 164,4 & 22,2 & 81,5 & 0,913 \\
+XGBoost (gamma) & 61,5 & 172,2 & 152,6 & 164,6 & 23,8 & 82,1 & 0,913 \\
+XGBoost (y) & 70,7 & 167,1 & 154,4 & 165,2 & 25,6 & 86,0 & 0,912 \\
+Random Forest & 78,8 & 186,6 & 161,6 & 177,7 & 24,2 & 89,4 & 0,899 \\
+XGBoost (despesa/nit) & 86,0 & 188,3 & 166,3 & 180,6 & 21,5 & 89,8 & 0,895 \\
+Bagging & 70,7 & 195,5 & 167,7 & 186,6 & 22,6 & 92,5 & 0,888 \\
+KNN ponderat & 2,2 & 228,9 & 205,4 & 221,1 & 24,0 & 108,7 & 0,843 \\
+CART (rpart) & 203,4 & 236,9 & 211,4 & 230,2 & 22,3 & 119,0 & 0,830 \\
+\bottomrule
+\end{tabular}

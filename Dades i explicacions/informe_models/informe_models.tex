@@ -1,0 +1,565 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[catalan]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\input{taules/valors.tex}
+
+\title{Predicció de la despesa total d'un viatge (\texttt{GASTOFI\_TOTAL})\\[4pt]
+\large Preprocessament, models estudiats a l'assignatura i model guanyador}
+\author{\textbf{Grup 5}\\[6pt]
+  {\small\begin{tabular}{c}
+    Martí Casals Anglada \\ Ernest Juncosa Padrós \\ David Fornons Mateu \\
+    Daniela Mary Pertegás Herrera \\ Joel Filella Santamaría
+  \end{tabular}}}
+\date{Mètodes Estadístics per a la Mineria de Dades -- Curs 2025-2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+L'objectiu de la competició és predir la despesa total d'un viatge a partir de les
+característiques del viatge i del viatger, minimitzant l'RMSE. Hem construït un procés
+complet seguint la metodologia de l'assignatura: preprocessament (valors absents
+estructurals, imputació MICE, outliers, enginyeria de variables), cinc famílies de models
+vistes a classe (KNN, arbres CART, bagging i Random Forest, XGBoost i GBM) ajustades amb
+validació creuada, i un model combinat (\emph{ensemble}) de tipus SuperLearner. El millor
+model individual (GBM) té un RMSE estimat per validació creuada de \RMSEgbm{}~€, i el model
+combinat de \RMSEfinal{}~€.
+\end{abstract}
+
+{\setcounter{tocdepth}{1}\tableofcontents}
+\newpage
+
+%===============================================================================
+\section{Entendre el problema}
+Cada fila de les dades és un viatge (agost de 2025) i la variable resposta és
+\texttt{GASTOFI\_TOTAL}, la despesa total en euros. Tenim 6.034 viatges a \emph{train}
+i 1.509 a \emph{test}, amb 92 variables predictores sobre el destí, la durada, el motiu,
+l'allotjament, el transport, les activitats i el perfil sociodemogràfic.
+
+\textbf{Context.} La despesa turística depèn de moltes coses alhora: la durada, el destí, el
+motiu, l'allotjament, el transport i el perfil del viatger. Poder estimar-la a partir
+d'aquestes característiques és útil per analitzar el turisme i per completar enquestes on
+la despesa no consta.
+
+\textbf{Objectiu principal:} construir un model que predigui \texttt{GASTOFI\_TOTAL} amb el
+menor RMSE possible en viatges que no ha vist mai.
+
+\textbf{Objectius secundaris:}
+\begin{itemize}
+  \item entendre quins factors expliquen més la despesa (importància de variables);
+  \item tenir un procés reproduïble i sense fuites de dades, que funcioni igual amb dades noves;
+  \item comparar tots els models de l'assignatura amb la mateixa validació.
+\end{itemize}
+
+\textbf{KPIs de control (model):}
+\begin{itemize}
+  \item \textbf{RMSE} (mètrica de la competició). Com que eleva els errors al quadrat,
+  penalitza molt els viatges cars mal predits (vegeu la secció~\ref{sec:guanyador}).
+  \item \textbf{MAE}, $R^2$ i MAPE, calculats amb la funció \texttt{accuracy()} dels
+  laboratoris de CART i Random Forest.
+  \item Diferència entre l'error de train intern i el de test intern, per controlar
+  l'overfitting.
+\end{itemize}
+
+\textbf{KPIs de negoci (opcionals):} percentatge de viatges amb un error de menys de 100~€
+i percentatge amb un error relatiu de menys del 25\%. Amb el model final són el
+\PctErrCent\% i el \PctErrRel\% dels viatges, respectivament (prediccions OOF).
+
+La variable resposta és molt asimètrica (figura~\ref{fig:target}): la majoria de viatges
+costen menys de 700~€, però n'hi ha alguns de més de 5.000~€. En escala logarítmica és
+pràcticament simètrica, i per això hem provat models sobre $y$, $\sqrt{y}$ i $\log y$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.85\textwidth]{fig_target.pdf}
+  \caption{Distribució de la despesa total (esquerra) i del seu logaritme (dreta).}
+  \label{fig:target}
+\end{figure}
+
+%===============================================================================
+\section{Metodologia}
+Hem seguit el cicle CRISP-DM vist al Tema 1 (comprensió del negoci i de les dades,
+preparació, modelització, avaluació i desplegament). Cada fase és un script d'R numerat
+(figura~\ref{fig:pipeline}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm and 6mm,
+  caixa/.style={draw, rounded corners, fill=blue!6, align=center, font=\small, minimum height=9mm},
+  fletxa/.style={-Stealth, thick}]
+  \node[caixa] (dades) {\texttt{train.csv}\\\texttt{test.csv}};
+  \node[caixa, right=of dades] (pre) {\texttt{01\_preprocessing.R}\\neteja, missings,\\outliers, FE};
+  \node[caixa, right=of pre] (mod) {\texttt{02}--\texttt{06}\\KNN, CART, RF,\\XGBoost, GBM};
+  \node[caixa, right=of mod] (ens) {\texttt{07\_ensemble.R}\\combinació +\\regles};
+  \node[caixa, right=of ens, fill=green!10] (sub) {\texttt{submission}\\\texttt{\_final.csv}};
+  \draw[fletxa] (dades) -- (pre); \draw[fletxa] (pre) -- (mod);
+  \draw[fletxa] (mod) -- (ens); \draw[fletxa] (ens) -- (sub);
+\end{tikzpicture}
+\caption{Flux de treball: de les dades de la competició (\texttt{train.csv} i \texttt{test.csv}) a la submission final.}
+\label{fig:pipeline}
+\end{figure}
+
+La taula~\ref{tab:crisp} relaciona cada fase del CRISP-DM amb els scripts i amb la persona
+responsable dins de l'equip.
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{lll}
+    \toprule
+    Fase CRISP-DM & Scripts i lliurables & Responsable \\ \midrule
+    1. Comprensió del negoci & objectius i KPIs (aquest informe, secció 1) & Martí Casals \\
+    2. Comprensió de les dades & \texttt{01} (seccions 1--4): EDA, errors, duplicats & Ernest Juncosa \\
+    3. Preparació de les dades & \texttt{01} (seccions 5--10): missings, outliers, FE & Daniela Pertegás \\
+    4. Modelització & \texttt{02}--\texttt{06}: KNN, CART, RF, XGBoost, GBM & David Fornons i Joel Filella \\
+    5. Avaluació & \texttt{07}: comparació, ensemble, validació & Martí Casals \\
+    6. Desplegament & submissions a Kaggle, GitHub, informe i presentació & Tot l'equip \\
+    \bottomrule
+  \end{tabular}
+  \caption{Fases del CRISP-DM, scripts i responsables.}
+  \label{tab:crisp}
+\end{table}
+
+\subsection{Política de validació}
+Per poder comparar tots els models en igualtat de condicions, les particions es fixen una
+sola vegada a \texttt{01\_preprocessing.R} (llavor 123) i tots els scripts fan servir les
+mateixes (Tema 3 i apunts, secció 2.2, \emph{k-fold cross-validation}):
+\begin{enumerate}
+  \item \textbf{Hold-out 80/20} estratificat pel target (\texttt{createDataPartition}):
+  el 80\% és el \emph{train intern} i el 20\% el \emph{test intern}.
+  \item \textbf{Ajust d'hiperparàmetres} amb 10-fold CV dins del train intern.
+  \item \textbf{Control d'overfitting:} el model amb els millors hiperparàmetres s'entrena
+  amb el train intern i es compara l'RMSE al train intern amb el del test intern
+  (apunts, secció 2.5).
+  \item \textbf{Prediccions fora de fold (OOF)} amb 10-fold CV sobre tot el train: cada
+  viatge és predit per un model que no l'ha vist. És la nostra estimació principal de
+  l'RMSE i la base per construir l'ensemble.
+  \item \textbf{Model final} entrenat amb tot el train per predir el test de Kaggle.
+\end{enumerate}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  bloc/.style={draw, minimum height=8mm, align=center},
+  fletxa/.style={-Stealth, thick}]
+  % train complet dividit 80/20
+  \node[bloc, fill=blue!12, minimum width=9.6cm] (int) at (0,0) {Train intern (80\%, 4.830 viatges)};
+  \node[bloc, fill=orange!20, minimum width=2.4cm, right=0mm of int] (ho) {Test intern (20\%)};
+  \node[above=1mm of int.north west, anchor=south west] {\textbf{train.csv} (6.034 viatges)};
+  % 10 folds dins del train intern
+  \foreach \i in {0,...,9} {
+    \node[draw, minimum width=0.96cm, minimum height=6mm, fill=blue!8] at (-4.32+0.96*\i,-1.25) {};
+  }
+  \node[draw, minimum width=0.96cm, minimum height=6mm, fill=blue!45] at (-4.32+0.96*3,-1.25) {};
+  \node[font=\footnotesize] at (0,-1.8) {10-fold CV dins del train intern: triar hiperparàmetres};
+  \node[font=\footnotesize, align=center, anchor=north] at (ho.south |- 0,-0.9) {train intern vs\\test intern:\\overfitting};
+  % OOF
+  \node[bloc, fill=green!12, minimum width=12cm, font=\footnotesize] (oof) at (1.2,-2.75) {10-fold CV sobre tot el train $\rightarrow$ prediccions OOF (estimació principal i base de l'ensemble)};
+  \node[bloc, fill=gray!15, minimum width=12cm, font=\footnotesize] (fin) at (1.2,-3.75) {Model final amb tot el train $\rightarrow$ prediccions de \textbf{test.csv} (Kaggle)};
+\end{tikzpicture}
+\caption{Política de validació, comuna a tots els models (particions fixades a \texttt{01}).}
+\label{fig:validacio}
+\end{figure}
+
+L'RMSE el calculem sempre a mà i en euros, $\text{RMSE}=\sqrt{\frac1n\sum_i (y_i-\hat y_i)^2}$
+(apunts, mètode 2.8), encara que el model s'hagi entrenat sobre $\sqrt{y}$ o $\log y$.
+Totes les transformacions que \emph{aprenen} de les dades (imputació, agrupació de
+categories, escalat) s'estimen només amb train, per evitar fuites d'informació.
+
+%===============================================================================
+\section{Preprocessament}
+\subsection{Valors absents}
+Seguint els passos de la teoria (identificar, comptar, caracteritzar el mecanisme i
+actuar; apunts, mètode 3.6), vam veure que gairebé tots els valors absents són
+\textbf{estructurals}: la pregunta no s'aplica a aquell viatge. Per exemple, les estrelles
+de l'allotjament només es pregunten si és un hotel, \texttt{LOW\_COST} només si s'hi va en
+avió i les variables \texttt{PAQ\_*} només si hi ha paquet turístic. Aquests casos no
+s'imputen: es codifiquen amb la modalitat \emph{``No aplica''}. Quan la pregunta sí que
+aplicava però no hi ha resposta, fem servir \emph{``No consta''} (figura~\ref{fig:missings}).
+
+Per als absents genuïns, el test de Little (\texttt{naniar::mcar\_test}) rebutja que siguin
+MCAR. A més, la satisfacció falta sobretot en viatges a cases cedides (68\%), que són
+justament els que gasten menys: el mecanisme és MAR. Per això imputem amb
+\textbf{MICE} (apunts, mètode 3.9), que segons el professor és el millor mètode, i guardem
+un indicador de missing. Els models d'imputació s'ajusten només amb train (argument
+\texttt{ignore} de \texttt{mice}). \texttt{INGR\_HOG = "No contesta"} és l'exemple
+típic de MNAR (ingressos), i per això la categòrica es manté com a modalitat pròpia.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.8\textwidth]{fig_missings.pdf}
+  \caption{Percentatge de valors absents per variable i com s'ha tractat cada tipus.}
+  \label{fig:missings}
+\end{figure}
+
+\subsection{Errors, duplicats i outliers}
+\begin{itemize}
+  \item \textbf{Errors:} hem corregit tipografies (\emph{``travñes''}, \emph{``presencialemnte''},
+  \emph{``Autubús''}, espais dobles) i hem comprovat regles de consistència del domini
+  (cap de setmana amb més de 3 nits, membres que viatgen més grans que la llar, etc.). No hem
+  trobat cap valor impossible.
+  \item \textbf{Duplicats:} hi ha 423 files repetides a train, i 422 tenen exactament el
+  mateix target que la seva còpia. No són errors: són viatges repetits (grups de 2 a 5, com
+  els caps de setmana d'agost, gairebé sempre a la segona residència o a casa de la
+  família). Els mantenim perquè el test té el mateix patró: 179 viatges del test són
+  idèntics a algun de train.
+  \item \textbf{Outliers:} els hem detectat amb IQR, Z-score, Hampel, el test de Rosner,
+  la distància de Mahalanobis i LOF (Preprocessing II). Les despeses extremes són
+  plausibles (vols intercontinentals, estades llargues), i el test de Rosner sobre
+  $\log y$ no en detecta cap. Seguint la teoria (``eliminar-los no és la millor solució''),
+  els \textbf{mantenim} i en suavitzem l'efecte amb transformacions ($\log$ de les nits;
+  $\sqrt{y}$ i $\log y$ com a escales del target).
+\end{itemize}
+
+\subsection{Enginyeria de variables}
+Hem eliminat les variables constants (\texttt{MES}, \texttt{ANYO}) i les redundants exactes
+(\texttt{GASTO\_PAQ}, \texttt{PAISNACIO}, \texttt{DESTESP} i \texttt{MIEMV\_15MAS}). També hem
+creat agregats i indicadors (apunts, mètode 3.14): nombre d'activitats, nombre de tipus de
+despesa, nombre de tipus d'acompanyant, allotjament de mercat (de pagament), viatge dins la
+mateixa comunitat autònoma, proporció de la llar que viatja, $\log$(nits) i versions
+ordinals numèriques d'estudis, ingressos, mida del municipi i urbanització. Les modalitats amb
+menys de 30 casos a train s'han agrupat a \emph{``Altres''}. La base de dades final té 100
+predictors (versió amb factors, per als arbres) o 251 columnes 0/1 (versió \emph{one-hot}
+amb \texttt{fastDummies}, per a KNN i XGBoost). La taula~\ref{tab:metadata} en resumeix
+l'estructura, i el detall variable per variable (tipus, nivells o rang i tractament
+aplicat) és a \texttt{metadata\_preprocessat.csv}.
+
+\begin{table}[H]
+  \centering\small
+  \input{taules/taula_metadata.tex}
+  \caption{Metadades de la base de dades preprocessada, per blocs de variables.}
+  \label{tab:metadata}
+\end{table}
+
+%===============================================================================
+\section{Preparació per al modelatge}
+\begin{itemize}
+  \item \textbf{Política de train, test i validació:} figura~\ref{fig:validacio} (secció 2.1).
+  \item \textbf{Predictors candidats:} els 100 predictors de la taula~\ref{tab:metadata}. No
+  n'hem descartat cap per endavant fora de les constants i les redundants exactes. La
+  selecció la fa cada model: el KNN per filtre i pesos triats per CV, i els arbres i el
+  boosting de manera implícita (selecció \emph{embedded}). Les variables més importants són
+  les nits, el destí, el tipus d'allotjament i el transport.
+  \item \textbf{Balanceig:} no aplica, perquè és un problema de regressió i no hi ha classes
+  desbalancejades. L'equivalent aquí és l'asimetria del target, que tractem provant les
+  escales $y$, $\sqrt{y}$ i $\log y$.
+\end{itemize}
+
+%===============================================================================
+\section{Models}
+A la taula~\ref{tab:hiper} hi ha els hiperparàmetres finals de cada model i a la
+secció~\ref{sec:comparacio}, la comparació de resultats.
+
+\begin{table}[H]
+  \centering\small
+  \input{taules/taula_hiperparametres.tex}
+  \caption{Hiperparàmetres finals de cada model (escollits per validació creuada).}
+  \label{tab:hiper}
+\end{table}
+
+\subsection{KNN (\texttt{02\_knn.R})}
+\textbf{Teoria:} Tema 5 i apunts, secció 4.1. El KNN prediu amb la mitjana de la resposta
+dels $k$ veïns més propers, de manera que l'escala de les variables hi influeix molt
+(estandardització $z$-score) i les variables irrellevants el ``confonen'' (diapositiva
+\emph{Problems with irrelevant features}).
+
+\begin{itemize}
+  \item \textbf{KNN bàsic del laboratori} (\texttt{caret::train(method = "knn")}) amb les 251
+  variables: RMSE CV $\approx 349$~€. Amb tantes variables irrellevants, el KNN es perd
+  (\emph{curse of dimensionality}).
+  \item \textbf{KNN ponderat:} hem implementat a mà les dues solucions de la teoria. Fem
+  servir pesos per variable $z_j=\rho_j^{a}$ ($\rho_j$ = correlació de Spearman amb el target,
+  calculada dins de cada fold), seleccionem les $p$ variables més rellevants i ponderem els
+  veïns per la inversa de la distància (\emph{Distance Weighted kNN}). La graella ($p$, $a$, $k$,
+  nucli i escala del target) té 1.200 combinacions. El millor és $p=90$, $a=2$, $k=5$ i pesos
+  $1/d$, que baixa l'RMSE CV a 229~€ (figura~\ref{fig:knn}).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{.48\textwidth}\includegraphics[width=\textwidth,page=2]{knn_grafics.pdf}\end{subfigure}
+  \begin{subfigure}{.48\textwidth}\includegraphics[width=\textwidth,page=3]{knn_grafics.pdf}\end{subfigure}
+  \caption{KNN ponderat: RMSE CV en funció de $k$ (esquerra) i del nombre de variables i del pes
+  $\rho^a$ (dreta). Sense pesos ($a=0$), afegir variables empitjora el model.}
+  \label{fig:knn}
+\end{figure}
+
+\subsection{Arbre de decisió CART (\texttt{03\_cart.R})}
+\textbf{Teoria:} Tema 7 (CART Parte I/II) i el laboratori de poda. L'arbre fa particions
+binàries que minimitzen la suma de quadrats dels residus, i la complexitat es controla amb
+el paràmetre \texttt{cp}. Hem seguit l'estratègia del laboratori: hem fet créixer l'arbre
+màxim (\texttt{cp = 0}) i l'hem podat amb l'error de validació creuada (\texttt{xerror}
+mínim i regla d'una desviació estàndard, figura~\ref{fig:cart}). També hem provat
+\texttt{caret} amb \texttt{tuneLength = 20} (RMSE 263~€). Finalment, hem ajustat
+\texttt{cp}~$\times$~\texttt{minbucket}~$\times$ escala del target amb els folds comuns. El
+millor arbre (sobre $\log y$, 92 fulles) té un RMSE OOF de 230~€. Com a model sol és el més
+feble, però és el més fàcil d'interpretar: les variables clau són les nits, el tipus de
+viatge i l'allotjament.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{.48\textwidth}\includegraphics[width=\textwidth,page=1]{cart_grafics.pdf}\end{subfigure}
+  \begin{subfigure}{.48\textwidth}\includegraphics[width=\textwidth,page=2]{cart_grafics.pdf}\end{subfigure}
+  \caption{CART: error relatiu de validació creuada en funció de \texttt{cp} (\texttt{plotcp},
+  esquerra) i RMSE CV per escala del target (dreta).}
+  \label{fig:cart}
+\end{figure}
+
+\subsection{Bagging i Random Forest (\texttt{04\_random\_forest.R})}
+\textbf{Teoria:} Tema 8 (Intro-Ensemble-Methods, RF-Summary) i el laboratori \texttt{RF.R}.
+El bagging fa la mitjana de molts arbres sense podar entrenats amb mostres
+\emph{bootstrap}, i redueix la variància. El Random Forest, a més, sorteja \texttt{mtry}
+predictors a cada partició per decorrelacionar els arbres (en regressió, $m\approx p/3$).
+Amb \texttt{ranger} hem fet una graella \texttt{mtry}~$\times$~\texttt{min.node.size}
+(figura~\ref{fig:rf}). El millor valor és \texttt{mtry = 33}, que és exactament $p/3$, i
+supera clarament el bagging (\texttt{mtry = p}): 177,7 contra 186,6~€ d'RMSE OOF. L'error OOB
+s'estabilitza a partir de 1.000 arbres, d'acord amb la regla de ``com a mínim 10 vegades el
+nombre de predictors''.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{.48\textwidth}\includegraphics[width=\textwidth,page=1]{random_forest_grafics.pdf}\end{subfigure}
+  \begin{subfigure}{.48\textwidth}\includegraphics[width=\textwidth,page=3]{random_forest_grafics.pdf}\end{subfigure}
+  \caption{Random Forest: RMSE CV en funció de \texttt{mtry} (\texttt{mtry = 100} és el bagging)
+  i importància de les variables.}
+  \label{fig:rf}
+\end{figure}
+
+\subsection{XGBoost (\texttt{05\_xgboost.R})}
+\textbf{Teoria:} Tema 8 (General-Summary, \emph{Gradient Boosting: estrategia de ajuste de
+hiperparámetros}) i Tips-Bagging-Boosting. El boosting ajusta arbres petits seqüencialment,
+cada un sobre els errors de l'anterior, i redueix el biaix. Hem seguit l'estratègia
+d'ajust de la teoria:
+\begin{enumerate}
+  \item fixar \texttt{eta = 0.1} i trobar el nombre d'iteracions;
+  \item ajustar els paràmetres de l'arbre (\texttt{max\_depth}, \texttt{min\_child\_weight});
+  \item ajustar el mostreig (\texttt{subsample}, \texttt{colsample\_bytree}) i la regularització $\lambda$;
+  \item reduir la taxa d'aprenentatge a 0,02 i tornar a buscar el nombre d'iteracions.
+\end{enumerate}
+L'RMSE de cada configuració es calcula en euros a partir de les prediccions de validació.
+
+Hem entrenat cinc variants, que difereixen en l'escala del target o en la funció objectiu:
+$y$, $\sqrt{y}$, $\log y$, objectiu gamma (GLM gamma amb enllaç logarítmic) i despesa per nit
+($y/\text{nits}$, ponderada per $\text{nits}^2$ perquè la pèrdua continuï sent l'error
+quadràtic en euros). Les quatre primeres queden totes entre 163 i 165~€ d'RMSE OOF. La de despesa per
+nit és pitjor sola (181~€), però és la menys correlacionada amb les altres i, per tant, és
+útil dins de l'ensemble. Les variables més importants són les nits, l'allotjament de mercat i
+el destí (figura~\ref{fig:xgb}).
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{.48\textwidth}\includegraphics[width=\textwidth,page=2]{xgboost_grafics.pdf}\end{subfigure}
+  \begin{subfigure}{.48\textwidth}\includegraphics[width=\textwidth,page=3]{xgboost_grafics.pdf}\end{subfigure}
+  \caption{XGBoost: RMSE CV en funció del nombre d'iteracions per a cada variant
+  (\texttt{eta = 0.02}) i importància (\emph{Gain}).}
+  \label{fig:xgb}
+\end{figure}
+
+\subsection{GBM (\texttt{06\_gbm.R})}
+\textbf{Teoria:} laboratori \texttt{Boosting.R} (paquet \texttt{gbm}) i la mateixa estratègia
+d'ajust. A diferència de XGBoost, \texttt{gbm} treballa directament amb les variables
+categòriques, i això li dona una ``visió'' diferent de les dades. Amb els valors per defecte
+del laboratori (100 arbres de profunditat 1) l'RMSE CV és de 246~€. Ajustant
+\texttt{interaction.depth}, \texttt{n.minobsinnode}, l'escala del target i reduint la
+\texttt{shrinkage} a 0,02, baixa a \RMSEgbm{}~€ d'RMSE OOF: és el millor model individual
+(figura~\ref{fig:gbm}).
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{.48\textwidth}\includegraphics[width=\textwidth,page=1]{gbm_grafics.pdf}\end{subfigure}
+  \begin{subfigure}{.48\textwidth}\includegraphics[width=\textwidth,page=2]{gbm_grafics.pdf}\end{subfigure}
+  \caption{GBM: RMSE CV en funció del nombre d'arbres per a cada combinació de profunditat i
+  mida mínima de node (\texttt{shrinkage = 0.05}), i influència relativa de les variables.}
+  \label{fig:gbm}
+\end{figure}
+
+%===============================================================================
+\section{Comparació de models}\label{sec:comparacio}
+\begin{table}[H]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{taules/taula_models.tex}
+  \caption{RMSE (euros) de cada model: train intern, CV dins del train intern, test intern
+  (20\%) i prediccions OOF amb 10-fold sobre tot el train. ``sd folds'' és la desviació
+  típica de l'RMSE entre els 10 folds.}
+  \label{tab:models}
+\end{table}
+
+La figura~\ref{fig:comparacio} resumeix el control d'overfitting. Els models basats en
+arbres tenen un RMSE de train intern molt més baix que el de test intern, cosa que és normal
+en ensembles d'arbres. El que importa és que el test intern i l'OOF siguin coherents entre
+ells i amb la CV: ho són, i per tant no hi ha sobreajust que perjudiqui la generalització. El
+KNN amb pesos $1/d$ ``memoritza'' el train (cada punt és el seu propi veí), però el seu error
+fora de mostra és estable.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.85\textwidth]{fig_comparacio_models.pdf}
+  \caption{Comparació de l'RMSE al train intern, al test intern i amb validació creuada (OOF).}
+  \label{fig:comparacio}
+\end{figure}
+
+%===============================================================================
+\section{Model guanyador: ensemble de models}\label{sec:guanyador}
+\subsection{Combinació (SuperLearner)}
+Com que cada família de models s'equivoca de manera diferent, combinar-los redueix l'error
+(Tema 8: equilibri biaix--variància; Tips-Bagging-Boosting: \emph{SuperLearner}). La predicció final és
+\[
+  \hat y = \sum_{m} w_m\,\hat y_m, \qquad w_m \ge 0,
+\]
+on els pesos $w_m$ s'obtenen amb mínims quadrats no negatius (NNLS, el metamodel del
+SuperLearner) sobre les prediccions OOF de cada model. Per no enganyar-nos, cada manera de
+combinar s'avalua amb \textbf{validació creuada niada}: els pesos s'estimen sense el fold que
+s'avalua (taula~\ref{tab:comb}).
+
+\begin{table}[H]
+  \centering\small
+  \input{taules/taula_combinacions.tex}
+  \caption{Mètodes de combinació (RMSE en euros).}
+  \label{tab:comb}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.7\textwidth]{fig_pesos_ensemble.pdf}
+  \caption{Pesos finals de l'ensemble. XGBoost ($\sqrt{y}$), bagging, KNN i CART reben pes
+  zero: no aporten res que no aportin ja els altres models.}
+  \label{fig:pesos}
+\end{figure}
+
+\subsection{Regles de postprocés}
+\begin{itemize}
+  \item \textbf{Duplicats exactes (1-NN a distància 0):} si un viatge de test és idèntic, en
+  les dades originals, a viatges de train, la seva predicció és la mitjana del target
+  d'aquests viatges. A train, 422 de les 423 files duplicades tenen exactament el mateix
+  target, i amb la validació creuada la regla encerta amb un error mitjà de 0,10~€. Afecta 179
+  viatges del test.
+  \item \textbf{Límit inferior:} cap predicció per sota de la despesa mínima observada.
+\end{itemize}
+
+\begin{table}[H]
+  \centering\small
+  \input{taules/taula_etapes.tex}
+  \caption{RMSE OOF (euros) després de cada etapa del model final.}
+  \label{tab:etapes}
+\end{table}
+
+\begin{table}[H]
+  \centering\small
+  \input{taules/taula_trams.tex}
+  \caption{Diagnòstic de l'error del model final per trams de despesa (prediccions OOF).}
+  \label{tab:trams}
+\end{table}
+
+\textbf{Resum del model guanyador.}
+\begin{itemize}
+  \item \textbf{Predictors:} els mateixos 100 de la base preprocessada (els models de boosting
+  amb la versió \emph{one-hot} o amb factors segons el paquet).
+  \item \textbf{Paràmetres:} els de cada model base (taula~\ref{tab:hiper}) i els pesos
+  NNLS de la figura~\ref{fig:pesos}.
+  \item \textbf{KPIs:} RMSE OOF \RMSEfinal{}~€, MAE \MAEfinal{}~€ i un \PctErrCent\% dels viatges
+  amb un error de menys de 100~€.
+  \item \textbf{Codi:} \texttt{Scripts/07\_ensemble.R} al repositori del grup
+  (\url{https://github.com/bufii/Mineria-de-datos}).
+\end{itemize}
+
+L'RMSE final estimat és de \textbf{\RMSEfinal{}~€}. Com mostra la taula~\ref{tab:trams}, més del
+70\% de l'error quadràtic ve dels viatges de més de 1.000~€, i el model tendeix a infrapredir
+els més cars, cosa típica de la regressió cap a la mitjana. Els residus no mostren cap
+patró sistemàtic més enllà d'aquesta heteroscedasticitat (figura~\ref{fig:obspred}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.9\textwidth]{fig_obs_pred_final.pdf}
+  \caption{Model final: observat vs predit i residus (prediccions OOF).}
+  \label{fig:obspred}
+\end{figure}
+
+%===============================================================================
+\section{Resultats a Kaggle i variabilitat}
+Al leaderboard públic, l'ensemble ha obtingut \LBens{} i el GBM \LBgbm. Són valors més alts que
+l'estimació de la validació creuada, però dins del que podem esperar per atzar:
+
+\begin{itemize}
+  \item Si simulem molts tests de 1.509 viatges remostrejant els errors OOF de l'ensemble, el
+  95\% dels RMSE cauen entre \ICbaix{} i \ICalt{}~€ (figura~\ref{fig:soroll}). Un valor com el
+  del leaderboard o més alt surt en un \PLB\% dels casos. Si el leaderboard públic només fa
+  servir una part del test, la variabilitat encara és més gran.
+  \item L'RMSE és molt sensible a pocs viatges cars: per passar de \RMSEfinal{} a \LBens{} en
+  1.509 viatges n'hi ha prou amb un sol error d'uns 4.000~€.
+  \item En validació creuada, l'ensemble té de mitjana un RMSE \DifMitjana~€ més baix que el GBM
+  (desviació \DifSD~€). Que al leaderboard sigui una mica pitjor és poc habitual però possible
+  (\PDif\% dels casos simulats amb tot el test, i més si la mostra pública és més petita).
+\end{itemize}
+
+Per això prenem les decisions amb la validació creuada (6.034 viatges) i no amb el
+leaderboard públic, que es basa en molts menys viatges.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=.9\textwidth]{fig_soroll_leaderboard.pdf}
+  \caption{Esquerra: RMSE esperat de l'ensemble en tests de 1.509 viatges (línia blava: CV;
+  vermella: leaderboard). Dreta: diferència ensemble -- GBM en les mateixes simulacions.}
+  \label{fig:soroll}
+\end{figure}
+
+%===============================================================================
+\section{Conclusions}
+\begin{itemize}
+  \item La part que més ha aportat ha estat el preprocessament amb criteri. Entendre que la
+  majoria de missings eren estructurals i no imputar-los ha evitat introduir soroll.
+  \item Dels models estudiats, els de \emph{boosting} (GBM i XGBoost) són clarament els millors
+  (RMSE OOF $\approx 163$~€), seguits del Random Forest (178~€). KNN i CART queden lluny, però
+  són útils per entendre les dades.
+  \item Combinar models diferents (SuperLearner amb NNLS) redueix l'RMSE de la validació creuada uns 5~€
+  respecte al millor model individual.
+  \item La mètrica és molt sensible als viatges cars i a la mostra concreta del test. Una
+  validació creuada robusta és més fiable que el leaderboard públic per triar el model.
+\end{itemize}
+
+\section*{Reproductibilitat}
+Els scripts s'executen en ordre (\texttt{01} a \texttt{08}) des de la carpeta
+\texttt{Scripts}. Totes les llavors aleatòries estan fixades (123) i les particions són les
+mateixes per a tots els models. Temps aproximat en un portàtil de 12 nuclis: 01--04, pocs
+minuts cadascun; 05 (XGBoost), $\sim$25 minuts; 06 (GBM), $\sim$20 minuts; 07--08, segons.
+
+\section*{Referències}
+\begin{itemize}\raggedright
+  \item Material de l'assignatura (Prof.\ Dante Conti): Temes 1--8 (metodologia, validació,
+  preprocessament I i II, KNN, CART, bagging i boosting) i els laboratoris en R
+  (\texttt{01\_automaticEDA.R}, \texttt{02\_deteccioOutliers.R},
+  \texttt{2-ImputationMethods.R}, \texttt{4-Feature-Engineering.R}, \texttt{kNN-Completo.R},
+  \texttt{CART-Regr.R}, \texttt{RF.R}, \texttt{Boosting.R}).
+  \item S.~Renau Seguer, \emph{Apunts de Mètodes Estadístics per a la Mineria de Dades}
+  (basats en les notes de D.~Conti), UPC--UB, 2025-2026.
+  \item K.~Gibert, M.~Sànchez-Marrè i J.~Izquierdo (2016). A survey on pre-processing
+  techniques: relevant issues in the context of environmental data mining.
+  \emph{AI Communications}, 29, 627--663.
+  \item Paquets d'R: \texttt{mice}, \texttt{VIM}, \texttt{naniar}, \texttt{caret},
+  \texttt{rpart}, \texttt{ranger}, \texttt{xgboost}, \texttt{gbm}, \texttt{nnls},
+  \texttt{fastDummies}, \texttt{Rlof}, \texttt{EnvStats}.
+\end{itemize}
+
+\section*{Declaració d'ús de la IA}
+Hem fet servir un assistent d'IA generativa (Claude, d'Anthropic) com a suport per escriure i
+depurar els scripts d'R, generar les figures i redactar aquest informe i la presentació. Totes
+les decisions metodològiques (preprocessament, protocol de validació, models i combinació final)
+les hem revisat i contrastat amb la teoria i els laboratoris de l'assignatura, i els mètodes
+utilitzats són exclusivament els vistos a classe. Els resultats es poden reproduir executant
+\texttt{Scripts/executar\_tot.R}.
+
+\end{document}

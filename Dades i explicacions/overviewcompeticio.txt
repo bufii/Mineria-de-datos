@@ -1,0 +1,118 @@
+Overview
+El objetivo de esta competición es desarrollar un modelo de Machine Learning para regresión capaz de predecir el gasto total realizado durante un viaje (GASTOFI_TOTAL) a partir de las características disponibles sobre el viaje y el viajero.
+
+Cada observación representa un viaje e incluye información relacionada con aspectos como el destino, la duración y las pernoctaciones, el motivo del viaje, el alojamiento, el transporte, las actividades realizadas y diferentes características sociodemográficas.
+
+El reto no consiste únicamente en entrenar un modelo. Los datos mantienen deliberadamente diferentes aspectos que deberán ser tratados por los participantes, por lo que será necesario desarrollar un proceso completo de Machine Learning: exploración de los datos, tratamiento de valores perdidos, preparación de variables categóricas, detección de valores atípicos, ingeniería y selección de características, validación, entrenamiento y optimización de modelos.
+
+Los participantes dispondrán de un conjunto de entrenamiento con el valor real de GASTOFI_TOTAL y de un conjunto de test para el que deberán generar sus predicciones.
+
+Las soluciones serán evaluadas mediante Root Mean Squared Error (RMSE), por lo que una puntuación menor indicará un mejor rendimiento.
+
+El objetivo final es construir un modelo que no solo consiga una buena posición en el leaderboard, sino que sea capaz de generalizar correctamente ante viajes no observados durante el entrenamiento.
+
+Start
+
+2 months ago
+Close
+
+18 days to go
+Description
+El gasto turístico es el resultado de múltiples factores relacionados tanto con las características del viaje como con las características de las personas que lo realizan. La duración, el destino, el motivo del desplazamiento, el alojamiento, el transporte o el perfil del viajero pueden influir de forma significativa en el gasto final.
+
+En esta competición trabajaremos con datos de viajes para abordar este problema desde una perspectiva de Machine Learning supervisado.
+
+El objetivo será construir un modelo capaz de estimar el gasto total de un viaje utilizando únicamente la información disponible en las variables predictoras.
+
+El problema
+Cada observación del conjunto de datos representa un viaje.
+
+La variable que queremos predecir es:
+
+GASTOFI_TOTAL
+
+Esta variable representa el gasto total del viaje, expresado en euros.
+
+Por tanto, nos encontramos ante un problema de regresión, donde queremos aprender una función:
+
+
+donde (X_1,\ldots,X_p) representan las diferentes características disponibles sobre el viaje, el viajero y su entorno.
+
+¿Qué información está disponible?
+El dataset contiene variables relacionadas con diferentes dimensiones del viaje. Entre ellas podemos encontrar información sobre:
+
+destino del viaje;
+duración y número de pernoctaciones;
+motivo principal del viaje;
+tipo de alojamiento;
+medio de transporte;
+planificación y reserva del viaje;
+personas con las que se realiza el viaje;
+actividades realizadas;
+características sociodemográficas del viajero;
+composición y características del hogar.
+Las variables categóricas se presentan mediante sus modalidades descriptivas, en lugar de utilizar los códigos numéricos presentes en los datos originales.
+
+El verdadero reto
+Los datos no se proporcionan completamente preparados para entrenar un modelo.
+
+Esta decisión es intencionada.
+
+Parte fundamental del reto consiste en analizar los datos y construir vuestro propio pipeline de preprocesamiento y modelización.
+
+Durante el desarrollo de la competición tendréis que tomar decisiones sobre aspectos como los valores perdidos, las variables categóricas, posibles valores atípicos, transformaciones, selección de variables o creación de nuevas características.
+
+También será necesario establecer una estrategia de validación adecuada que permita determinar si las mejoras observadas durante el desarrollo del modelo realmente se traducen en una mayor capacidad de generalización.
+
+Train y Test
+La competición proporciona dos conjuntos principales.
+
+train.csv contiene las variables predictoras y el valor conocido de GASTOFI_TOTAL. Este conjunto deberá utilizarse para explorar los datos, desarrollar el preprocesamiento, entrenar los modelos y establecer una estrategia de validación.
+
+test.csv contiene nuevas observaciones con las mismas variables predictoras, pero sin GASTOFI_TOTAL.
+
+El objetivo final será utilizar el modelo desarrollado para generar:
+
+
+para cada una de las observaciones del conjunto de test.
+
+Una competición, muchas soluciones
+No existe un único camino para resolver el problema.
+
+Diferentes estrategias de preprocesamiento, ingeniería de características, validación y modelización pueden producir resultados distintos.
+
+Un modelo complejo tampoco garantiza necesariamente mejores resultados. Una correcta comprensión de los datos y una estrategia de validación sólida pueden ser determinantes.
+
+El desafío consiste en experimentar de manera razonada, comparar alternativas y construir una solución que sea capaz de generalizar correctamente ante viajes que el modelo no ha observado previamente.
+
+Evaluation
+Las submissions serán evaluadas utilizando el Root Mean Squared Error (RMSE) entre el gasto total real de cada viaje y el gasto predicho por el modelo.
+
+El RMSE se define como:
+
+
+donde:
+
+es el número de observaciones del conjunto de evaluación.
+es el valor real de GASTOFI_TOTAL para la observación i.
+es el valor de GASTOFI_TOTAL predicho por el modelo.
+El RMSE penaliza especialmente aquellas predicciones que se encuentran muy alejadas del valor real.
+
+Por tanto, cuanto menor sea el RMSE, mejor será el rendimiento del modelo.
+
+Formato de la Submission
+Para cada ID presente en test.csv, se deberá proporcionar una predicción para GASTOFI_TOTAL.
+
+El fichero enviado deberá contener exactamente dos columnas:
+
+ID: identificador de la observación.
+GASTOFI_TOTAL: gasto total predicho por el modelo.
+El fichero deberá incluir una cabecera y seguir el siguiente formato:
+
+ID,GASTOFI_TOTAL
+TRIP_1234567,523.42
+TRIP_2345678,847.15
+TRIP_3456789,312.80
+El orden y los identificadores deberán corresponder a las observaciones proporcionadas en test.csv.
+
+Se proporciona el fichero sample_submission.csv como referencia del formato esperado.

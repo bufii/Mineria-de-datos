@@ -1,0 +1,17 @@
+# Logs que genera executar_tot.R
+Scripts/logs/
+
+# Fitxers de sistema i d'R
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+
+# Fitxers temporals de LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls

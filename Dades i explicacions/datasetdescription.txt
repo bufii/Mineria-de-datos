@@ -1,0 +1,758 @@
+Dataset Description
+Los datos de esta competición contienen información sobre viajes y las características de las personas que los realizan. Cada fila representa un viaje individual.
+
+El objetivo es predecir la variable GASTOFI_TOTAL, que representa el gasto total del viaje expresado en euros.
+
+Los datos han sido preparados para la competición eliminando identificadores originales, factores de ponderación, variables de corrección y variables que permitirían reconstruir directamente el gasto total. Las variables categóricas se presentan mediante sus modalidades descriptivas en lugar de los códigos originales.
+
+El dataset mantiene deliberadamente valores ausentes y otras características propias de datos reales. Su tratamiento forma parte del trabajo que deberán realizar los participantes.
+
+Files
+train.csv
+Conjunto de entrenamiento.
+
+Contiene las características de los viajes y la variable objetivo GASTOFI_TOTAL.
+
+Este fichero debe utilizarse para realizar el análisis exploratorio, desarrollar el preprocesamiento, construir la estrategia de validación y entrenar los modelos.
+
+test.csv
+Conjunto de test.
+
+Contiene las mismas variables predictoras que train.csv, pero no incluye GASTOFI_TOTAL.
+
+Los participantes deberán generar una predicción del gasto total para cada una de las observaciones de este fichero.
+
+sample_submission.csv
+Ejemplo de un fichero de submission con el formato correcto.
+
+Contiene:
+
+ID: identificador único de la observación.
+GASTOFI_TOTAL: predicción del gasto total en euros.
+El formato esperado es:
+
+ID,GASTOFI_TOTAL
+TRIP_1234567,523.42
+TRIP_2345678,847.15
+TRIP_3456789,312.80
+Los valores incluidos en sample_submission.csv son únicamente predicciones de ejemplo y no corresponden a las respuestas reales del conjunto de test.
+
+Columns
+Identificación
+ID - Identificador único generado específicamente para la competición. No contiene información predictiva y no debe interpretarse como una característica del viaje.
+Periodo
+ANYO - Año de referencia del viaje.
+MES - Mes de referencia del viaje.
+Características y destino del viaje
+CCAADEST - Comunidad Autónoma de destino.
+PROVDEST - Provincia de destino.
+PAISDEST - País de destino.
+DESTESP - Indicador relacionado con el destino del viaje.
+MOTIV - Motivo principal del viaje.
+TIPOVIAJ - Tipo de viaje.
+NPERNOC - Número de pernoctaciones realizadas durante el viaje.
+Alojamiento
+ALOJAPRIN - Tipo de alojamiento principal utilizado durante el viaje.
+NESTR_PPAL - Categoría o número de estrellas del alojamiento principal cuando corresponde.
+Transporte
+TRANSPRIN - Medio de transporte principal utilizado.
+LOW_COST - Indica si se ha utilizado una compañía de bajo coste cuando corresponde.
+AVE - Indica la utilización de AVE cuando corresponde.
+Paquete turístico
+PAQUETE - Indica si el viaje ha sido contratado mediante paquete turístico.
+PAQ_TRANSP - Indica si el transporte está incluido en el paquete.
+PAQ_ALOJA - Indica si el alojamiento está incluido en el paquete.
+PAQ_COMBEB - Indica si comidas o bebidas están incluidas en el paquete.
+PAQ_ACT - Indica si determinadas actividades están incluidas en el paquete.
+Reserva y planificación
+ANT_TRANSP - Información sobre la antelación con la que se contrató el transporte.
+RESERV_TRANSP - Forma o modalidad de reserva del transporte.
+ANT_ALOJA - Información sobre la antelación con la que se contrató el alojamiento.
+RESERV_ALOJA - Forma o modalidad de reserva del alojamiento.
+ANT_PAQ - Antelación en la contratación del paquete turístico.
+RESERV_PAQ - Modalidad utilizada para reservar el paquete turístico.
+PPAL_TRANSP_PAQ - Información relativa al transporte principal cuando forma parte de un paquete.
+PPAL_ALOJA_PAQ - Información relativa al alojamiento principal cuando forma parte de un paquete.
+Compañía durante el viaje
+Las variables con el prefijo VIAJA_ indican con quién se realizó el viaje.
+
+VIAJA_SOLO - Viaje realizado solo.
+VIAJA_PAREJA - Viaje realizado con la pareja.
+VIAJA_HIJOS - Viaje realizado con hijos.
+VIAJA_OTROSFAMILIARES - Viaje realizado con otros familiares.
+VIAJA_AMIGOS - Viaje realizado con amigos.
+VIAJA_COMPTRABAJO - Viaje realizado con compañeros de trabajo.
+Actividades
+Las variables con el prefijo ACTI_ indican la realización de diferentes tipos de actividades durante el viaje.
+
+Entre ellas se incluyen actividades relacionadas con:
+
+deporte;
+navegación;
+senderismo;
+aventura;
+cultura;
+visitas a ciudades;
+espacios rurales;
+parques temáticos;
+gastronomía;
+ocio;
+naturaleza;
+playa;
+visitas familiares;
+compras.
+Estas variables pueden contener modalidades como Sí, No o No aplicable, dependiendo de la naturaleza de la variable.
+
+Características del viajero
+EDAD - Edad del viajero.
+SEXO - Sexo del viajero.
+ECIVIL - Estado civil.
+CONV - Situación de convivencia en pareja.
+NIVELEST - Nivel de estudios.
+RELAECON - Relación con la actividad económica.
+SITPROF - Situación profesional.
+PAISNAC - País de nacimiento.
+NACION - Nacionalidad.
+PAISNACIO - País asociado a la nacionalidad.
+Residencia y hogar
+CCAA_RESIDENCIA - Comunidad Autónoma de residencia.
+TAMAMU - Tamaño del municipio de residencia.
+URBA - Grado de urbanización.
+TIPHOGAR - Tipo de hogar.
+INGR_HOG - Intervalo de ingresos del hogar.
+MIEMV - Número de miembros del hogar.
+MIEMV_15MAS - Número de miembros de 15 años o más.
+MIEMV_15MENOS - Número de miembros menores de 15 años.
+Otras características del viaje
+GRADO_SATISF - Grado de satisfacción asociado al viaje.
+FIDELIDAD_DEST - Información relacionada con la fidelidad o repetición del destino.
+BLOQUE_ETAPAS - Información relativa a las etapas del viaje.
+PAGO_ALOJA - Información sobre quién asume el pago del alojamiento en los casos correspondientes.
+PAGO_TRANS - Información sobre quién asume el pago del transporte.
+PAGO_MANUT - Información sobre quién asume los gastos de manutención.
+Target
+GASTOFI_TOTAL - Variable objetivo de la competición. Representa el gasto total del viaje, expresado en euros. Está disponible únicamente en train.csv y debe ser predicha para las observaciones de test.csv.
+Acrónimos y prefijos
+Algunos nombres de variables utilizan abreviaturas procedentes de la estructura original de los datos:
+
+GASTOFI - Gasto final.
+PAQ - Paquete turístico.
+ALOJA - Alojamiento.
+TRANS - Transporte.
+ACTI - Actividad.
+ANT - Antelación.
+RESERV - Reserva.
+PPAL - Principal.
+CCAA - Comunidad Autónoma.
+NPERNOC - Número de pernoctaciones.
+NIVELEST - Nivel de estudios.
+RELAECON - Relación con la actividad económica.
+SITPROF - Situación profesional.
+Los participantes deberán analizar el tipo, distribución y utilidad predictiva de cada variable antes de decidir cómo incorporarla a sus modelos.
+
+Files
+2 files
+
+Size
+5.46 MB
+
+Type
+csv
+
+License
+Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+
+test.csv(1.08 MB)
+
+
+10 of 93 columns
+
+
+ID
+
+MES
+
+ANYO
+
+CCAADEST
+
+PROVDEST
+
+PAISDEST
+
+DESTESP
+
+MOTIV
+
+TIPOVIAJ
+
+NPERNOC
+1509
+
+unique values
+1
+
+unique value
+Label	Count
+2025.00 - 2025.00	1,509
+2025
+2025
+Andalucía
+15%
+Extranjero
+13%
+Other (1089)
+72%
+Extranjero
+13%
+Asturias
+4%
+Other (1248)
+83%
+España
+87%
+Resto de Europa
+11%
+Other (36)
+2%
+Sí
+87%
+No
+13%
+Visitas a familiares o amigos (bodas, funerales, reuniones con amigos, …)
+30%
+Turismo de sol y playa
+27%
+Other (653)
+43%
+Vacaciones de verano
+51%
+Viajes de fin de semana
+20%
+Other (438)
+29%
+Label	Count
+1.00 - 18.30	1,357
+18.30 - 35.60	122
+35.60 - 52.90	16
+52.90 - 70.20	11
+70.20 - 87.50	1
+104.80 - 122.10	1
+156.70 - 174.00	1
+1
+174
+VIAJE_006035
+Agosto
+2025
+Asturias, Principado de
+Asturias
+España
+Sí
+Otro tipo de turismo de ocio (asistencia a ferias como particular, fiestas patronales, …)
+Otros viajes
+4
+VIAJE_006036
+Agosto
+2025
+Andalucía
+Cádiz
+España
+Sí
+Turismo de sol y playa
+Viajes de fin de semana
+1
+VIAJE_006037
+Agosto
+2025
+Castilla y León
+Zamora
+España
+Sí
+Otro tipo de turismo de ocio (asistencia a ferias como particular, fiestas patronales, …)
+Vacaciones de verano
+35
+VIAJE_006038
+Agosto
+2025
+Aragón
+Zaragoza
+España
+Sí
+Motivos religiosos o peregrinaciones
+Otros viajes
+2
+VIAJE_006039
+Agosto
+2025
+Castilla - La Mancha
+Toledo
+España
+Sí
+Desplazamiento al centro de trabajo
+Desplazamiento al centro de trabajo
+8
+VIAJE_006040
+Agosto
+2025
+Aragón
+Teruel
+España
+Sí
+Visitas a familiares o amigos (bodas, funerales, reuniones con amigos, …)
+Viajes de fin de semana
+1
+VIAJE_006041
+Agosto
+2025
+Andalucía
+Málaga
+España
+Sí
+Turismo deportivo
+Otros viajes
+2
+VIAJE_006042
+Agosto
+2025
+Extranjero
+Extranjero
+Resto de Europa
+No
+Visitas a familiares o amigos (bodas, funerales, reuniones con amigos, …)
+Vacaciones de verano
+10
+VIAJE_006043
+Agosto
+2025
+Cantabria
+Cantabria
+España
+Sí
+Turismo de sol y playa
+Viajes de fin de semana
+2
+VIAJE_006044
+Agosto
+2025
+Rioja, La
+Rioja (La)
+España
+Sí
+Otro tipo de turismo de ocio (asistencia a ferias como particular, fiestas patronales, …)
+Otros viajes
+1
+VIAJE_006045
+Agosto
+2025
+Extranjero
+Extranjero
+Resto de Europa
+No
+Turismo cultural
+Otros viajes
+3
+VIAJE_006046
+Agosto
+2025
+Murcia, Región de
+Murcia
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+33
+VIAJE_006047
+Agosto
+2025
+Canarias
+Palmas (Las)
+España
+Sí
+Turismo de sol y playa
+Viajes de puente
+2
+VIAJE_006048
+Agosto
+2025
+Comunitat Valenciana
+Alicante/Alacant
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+27
+VIAJE_006049
+Agosto
+2025
+Cataluña
+Girona
+España
+Sí
+Otro tipo de turismo de ocio (asistencia a ferias como particular, fiestas patronales, …)
+Vacaciones de verano
+29
+VIAJE_006050
+Agosto
+2025
+Galicia
+Lugo
+España
+Sí
+Visitas a familiares o amigos (bodas, funerales, reuniones con amigos, …)
+Viajes de puente
+2
+VIAJE_006051
+Agosto
+2025
+Galicia
+Lugo
+España
+Sí
+Turismo de sol y playa
+Viajes de puente
+4
+VIAJE_006052
+Agosto
+2025
+Murcia, Región de
+Murcia
+España
+Sí
+Turismo de sol y playa
+Viajes de fin de semana
+2
+VIAJE_006053
+Agosto
+2025
+Extranjero
+Extranjero
+Resto de Europa
+No
+Turismo cultural
+Vacaciones de verano
+6
+VIAJE_006054
+Agosto
+2025
+Galicia
+Coruña (A)
+España
+Sí
+Otro tipo de turismo de ocio (asistencia a ferias como particular, fiestas patronales, …)
+Viajes de fin de semana
+2
+VIAJE_006055
+Agosto
+2025
+Andalucía
+Cádiz
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+22
+VIAJE_006056
+Agosto
+2025
+Andalucía
+Huelva
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+7
+VIAJE_006057
+Agosto
+2025
+Murcia, Región de
+Murcia
+España
+Sí
+Turismo cultural
+Otros viajes
+2
+VIAJE_006058
+Agosto
+2025
+Castilla y León
+Soria
+España
+Sí
+Turismo de naturaleza
+Viajes de fin de semana
+2
+VIAJE_006059
+Agosto
+2025
+Castilla y León
+León
+España
+Sí
+Otro tipo de turismo de ocio (asistencia a ferias como particular, fiestas patronales, …)
+Otros viajes
+2
+VIAJE_006060
+Agosto
+2025
+Canarias
+Palmas (Las)
+España
+Sí
+Turismo de sol y playa
+Otros viajes
+4
+VIAJE_006061
+Agosto
+2025
+Aragón
+Huesca
+España
+Sí
+Otro tipo de turismo de ocio (asistencia a ferias como particular, fiestas patronales, …)
+Viajes de puente
+2
+VIAJE_006062
+Agosto
+2025
+Castilla y León
+Salamanca
+España
+Sí
+Visitas a familiares o amigos (bodas, funerales, reuniones con amigos, …)
+Viajes de fin de semana
+1
+VIAJE_006063
+Agosto
+2025
+Cataluña
+Tarragona
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+12
+VIAJE_006064
+Agosto
+2025
+Asturias, Principado de
+Asturias
+España
+Sí
+Turismo cultural
+Vacaciones de verano
+7
+VIAJE_006065
+Agosto
+2025
+Aragón
+Teruel
+España
+Sí
+Otros motivos personales*
+Vacaciones de verano
+6
+VIAJE_006066
+Agosto
+2025
+Galicia
+Coruña (A)
+España
+Sí
+Otro tipo de turismo de ocio (asistencia a ferias como particular, fiestas patronales, …)
+Viajes de fin de semana
+2
+VIAJE_006067
+Agosto
+2025
+Madrid, Comunidad de
+Madrid
+España
+Sí
+Otros motivos personales*
+Vacaciones de verano
+11
+VIAJE_006068
+Agosto
+2025
+Andalucía
+Cádiz
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+5
+VIAJE_006069
+Agosto
+2025
+Extranjero
+Extranjero
+Resto del mundo
+No
+Turismo de naturaleza
+Vacaciones de verano
+12
+VIAJE_006070
+Agosto
+2025
+Extranjero
+Extranjero
+Resto de Europa
+No
+Turismo cultural
+Vacaciones de verano
+9
+VIAJE_006071
+Agosto
+2025
+Galicia
+Coruña (A)
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+6
+VIAJE_006072
+Agosto
+2025
+Castilla - La Mancha
+Guadalajara
+España
+Sí
+Otro tipo de turismo de ocio (asistencia a ferias como particular, fiestas patronales, …)
+Viajes de fin de semana
+1
+VIAJE_006073
+Agosto
+2025
+Murcia, Región de
+Murcia
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+8
+VIAJE_006074
+Agosto
+2025
+Rioja, La
+Rioja (La)
+España
+Sí
+Otro tipo de turismo de ocio (asistencia a ferias como particular, fiestas patronales, …)
+Otros viajes
+2
+VIAJE_006075
+Agosto
+2025
+Extremadura
+Cáceres
+España
+Sí
+Desplazamiento al centro de trabajo
+Desplazamiento al centro de trabajo
+5
+VIAJE_006076
+Agosto
+2025
+Andalucía
+Cádiz
+España
+Sí
+Turismo cultural
+Viajes de fin de semana
+2
+VIAJE_006077
+Agosto
+2025
+Canarias
+Palmas (Las)
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+5
+VIAJE_006078
+Agosto
+2025
+Canarias
+Santa Cruz de Tenerife
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+5
+VIAJE_006079
+Agosto
+2025
+Extranjero
+Extranjero
+Resto de Europa
+No
+Visitas a familiares o amigos (bodas, funerales, reuniones con amigos, …)
+Vacaciones de verano
+6
+VIAJE_006080
+Agosto
+2025
+Andalucía
+Sevilla
+España
+Sí
+Otros motivos profesionales (asistencia a reuniones, …)
+Trabajo
+5
+VIAJE_006081
+Agosto
+2025
+Comunitat Valenciana
+Valencia/València
+España
+Sí
+Turismo de sol y playa
+Vacaciones de verano
+11
+VIAJE_006082
+Agosto
+2025
+Asturias, Principado de
+Asturias
+España
+Sí
+Turismo de naturaleza
+Vacaciones de verano
+10
+VIAJE_006083
+Agosto
+2025
+Castilla - La Mancha
+Cuenca
+España
+Sí
+Visitas a familiares o amigos (bodas, funerales, reuniones con amigos, …)
+Vacaciones de verano
+7
+VIAJE_006084
+Agosto
+2025
+Cataluña
+Barcelona
+España
+Sí
+Visitas a familiares o amigos (bodas, funerales, reuniones con amigos, …)
+Vacaciones de verano
+14
+Data Explorer
+5.46 MB
+
+test.csv
+
+train.csv
+
+Summary
+2 files
+
+187 columns
+
+
+Download All
+Metadata
