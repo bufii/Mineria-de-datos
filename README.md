@@ -42,7 +42,6 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
 ```
 .
 ├── README.md
-├── explicacions/                  # teoria dels models i millores possibles (.tex + .pdf)
 ├── Scripts/                       # tot el codi, en ordre d'execució
 │   ├── executar_tot.R             # executa del 01 al 08 en ordre
 │   ├── 00_funcions_comunes.R      # funcions compartides i protocol de validació
@@ -56,14 +55,19 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
 │   └── 08_figures_informe.R       # figures i taules de l'informe LaTeX
 └── Dades i explicacions/
     ├── train.csv, test.csv        # dades de Kaggle (originals)
-    ├── *.txt, *.pdf               # descripció de les dades i enunciat
     ├── dades_preprocessades.rds   # sortida de 01 (entrada de 02-08)
     ├── train_preprocessat.csv, test_preprocessat.csv
     ├── metadata_preprocessat.csv  # metadades de la base de dades final
     ├── informe_preprocessing.pdf  # gràfics del preprocessament
+    ├── explicacions/              # documents per entendre el projecte
+    │   ├── teoria_models.pdf      # teoria dels models, paràmetres i folds
+    │   ├── millores_possibles.pdf # millores provades i com fer-les
+    │   ├── organitzacio_github.txt
+    │   └── enunciat/              # instruccions de la defensa i descripció de Kaggle
     ├── resultats_models/          # .rds i gràfics de cada model + resum_models.csv
     ├── submissions/               # un CSV per model + submission_final.csv
-    └── informe_models/            # informe LaTeX (.tex, .pdf, figures/, taules/)
+    ├── informe_models/            # informe LaTeX (.tex, .pdf, figures/, taules/)
+    └── presentacio/               # presentació de la defensa (HTML)
 ```
 
 ---
@@ -142,8 +146,8 @@ Explicació completa, amb gràfics i referències a la teoria de classe:
 [`Dades i explicacions/informe_models/informe_models.pdf`](Dades%20i%20explicacions/informe_models/informe_models.pdf)
 
 Teoria dels models (què fan, com es calculen, paràmetres i folds) i millores possibles:
-[`explicacions/teoria_models.pdf`](explicacions/teoria_models.pdf) ·
-[`explicacions/millores_possibles.pdf`](explicacions/millores_possibles.pdf)
+[`teoria_models.pdf`](Dades%20i%20explicacions/explicacions/teoria_models.pdf) ·
+[`millores_possibles.pdf`](Dades%20i%20explicacions/explicacions/millores_possibles.pdf)
 
 Presentació de la defensa (HTML interactiu, versió clara i fosca; s'obre amb el navegador):
 [`Dades i explicacions/presentacio/presentacio_defensa.html`](Dades%20i%20explicacions/presentacio/presentacio_defensa.html)

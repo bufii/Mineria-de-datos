@@ -33,10 +33,6 @@ canviem els noms, deixen de funcionar.
   |
   `-- Dades i explicacions/
       |-- train.csv, test.csv          dades de Kaggle (originals, sense tocar)
-      |-- datasetdescription.txt       descripció de les variables (Kaggle)
-      |-- overviewcompeticio.txt       enunciat de la competició
-      |-- Intrucciones-Defensa-Proyecto.pdf
-      |
       |-- dades_preprocessades.rds     <- SORTIDA de 01 (la llegeixen 02-08)
       |-- train_preprocessat.csv       <- SORTIDA de 01 (versió llegible)
       |-- test_preprocessat.csv        <- SORTIDA de 01
@@ -54,11 +50,22 @@ canviem els noms, deixen de funcionar.
       |
       |-- submissions/                 <- un CSV per model + submission_final.csv
       |
-      `-- informe_models/              <- informe en LaTeX (08 + compilació)
-          |-- informe_models.tex
-          |-- informe_models.pdf
-          |-- figures/
-          `-- taules/
+      |-- informe_models/              <- informe en LaTeX (08 + compilació)
+      |   |-- informe_models.tex
+      |   |-- informe_models.pdf
+      |   |-- figures/
+      |   `-- taules/
+      |
+      |-- presentacio/                 <- presentació de la defensa (HTML)
+      |
+      `-- explicacions/                <- documents per entendre el projecte
+          |-- teoria_models.pdf (.tex)
+          |-- millores_possibles.pdf (.tex), preambul.tex
+          |-- organitzacio_github.txt  aquesta guia
+          `-- enunciat/
+              |-- Intrucciones-Defensa-Proyecto.pdf
+              |-- overviewcompeticio.txt      enunciat de la competició
+              `-- datasetdescription.txt      descripció de les variables (Kaggle)
 
 Ocupa uns 25 MB en total. Cap fitxer passa del límit de 100 MB de GitHub, així
 que es pot pujar tot sense Git LFS.
