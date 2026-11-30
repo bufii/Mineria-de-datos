@@ -166,6 +166,10 @@ code{font:500 .86em var(--f-mono);color:var(--ink);background:var(--accent-soft)
 .br .fl{transform-origin:left}
 .br.win .fl{background:var(--accent)} .br.win{color:var(--accent);font-weight:600}
 .br .vl{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cmp{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:9px 16px;font:500 16px var(--f-mono);color:var(--ink-2);align-items:baseline}
+.cmp .h{font:500 12.5px var(--f-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.cmp .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:21px}
+.cmp .w{color:var(--accent);font-weight:600}
 
 /* ---------- validació (diagrama interactiu) ---------- */
 .vsteps{display:flex;gap:10px;flex-wrap:wrap}
@@ -299,11 +303,11 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
   <footer class="ft"><span>Defensa · Secció 2</span><span class="grp"></span></footer>
 </section>
 
-<!-- ============ S3a MISSINGS ============ -->
-<section class="slide" id="s4" data-sec="Secció 3" data-title="Missings">
+<!-- ============ S3a PREPROCESSING: MISSINGS, OUTLIERS, DUPLICATS ============ -->
+<section class="slide" id="s4" data-sec="Secció 3" data-title="Missings, outliers i duplicats">
   <svg class="decor" data-decor="contour-r" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§3 · Preprocessing · Valors absents</span><span class="pg"></span></header>
-  <h2 class="r">El 91% dels buits no eren dades perdudes.</h2>
+  <header class="hd r"><span class="eb">§3 · Preprocessing · Missings, outliers, duplicats i AED</span><span class="pg"></span></header>
+  <h2 class="r">Mirar abans de tocar: el 91% dels buits no eren dades perdudes.</h2>
   <div class="g-54">
     <div class="col r" style="gap:10px">
       <div class="row" style="gap:8px" id="miss-lg">
@@ -313,36 +317,12 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
       </div>
       <div id="ch-miss"></div>
     </div>
-    <div class="col" style="gap:16px">
-      <div class="card r"><div class="lbl">Estructurals · 127.947 cel·les</div><p>La pregunta no s'aplicava: estrelles si no és hotel, <code>LOW_COST</code> si no és avió, <code>PAQ_*</code> sense paquet. Nova modalitat, <b>sense imputar</b>.</p></div>
-      <div class="card r"><div class="lbl">Mecanisme</div><p>Test de Little: <b>p &lt; 10⁻¹⁶</b>, no és MCAR. La satisfacció falta un 68% en cases cedides (que gasten menys): <b>MAR</b>.</p></div>
-      <div class="card key r"><div class="lbl">Actuació</div><p><b>MICE</b> (m = 5, pmm / polyreg) ajustat només amb train, per a 5 variables, més indicadors de missing. <code>INGR_HOG = "No contesta"</code> és MNAR i es manté com a categoria.</p></div>
-      <span class="ref r">Apunts 3.5 · Preprocessing I "Activity #1" · lab 2-ImputationMethods.R</span>
-    </div>
-  </div>
-  <footer class="ft"><span>Defensa · Secció 3</span><span class="grp"></span></footer>
-</section>
-
-<!-- ============ S3b ERRORS, DUPLICATS, OUTLIERS ============ -->
-<section class="slide" id="s5" data-sec="Secció 3" data-title="Errors, duplicats i outliers">
-  <svg class="decor" data-decor="ribbon-b" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§3 · Preprocessing · Outliers, duplicats i AED</span><span class="pg"></span></header>
-  <h2 class="r">Mirar abans de tocar: errors, duplicats i outliers.</h2>
-  <div class="g-45">
-    <div class="col" style="gap:16px">
-      <div class="row r" style="gap:36px">
-        <div class="stat"><span class="lbl">Errors lògics</span><span class="v">0</span></div>
-        <div class="stat"><span class="lbl">Tipografies</span><span class="v">4</span></div>
-        <div class="stat acc"><span class="lbl">Duplicats train</span><span class="v">423</span></div>
-      </div>
-      <div class="card r"><div class="lbl">Duplicats: es mantenen</div><p>422 de 423 tenen el mateix target. Són <b>viatges repetits reals</b> (grups de 2 a 5, com els caps de setmana d'agost a la segona residència). El test té el mateix patró: <b>179</b> viatges idèntics a train.</p></div>
-      <div class="card r"><div class="lbl">AED: el target</div><p>Molt asimètric (<b>3,20</b>). En escala log queda simètric (<b>−0,09</b>), i per això provem models sobre y, √y i log y.</p></div>
-      <span class="ref r">Preprocessing II · apunts 3.3.2–3.4 · lab 02_deteccioOutliers.R</span>
-    </div>
-    <div class="col r" style="gap:12px">
-      <div class="lbl">Detecció d'outliers al train</div>
-      <div class="term"><span class="tl" style="--d:0"><span class="dm">┌──────────────────────────────┬────────┐</span></span><span class="tl" style="--d:1"><span class="dm">│</span> mètode                       <span class="dm">│</span>  casos <span class="dm">│</span></span><span class="tl" style="--d:2"><span class="dm">├──────────────────────────────┼────────┤</span></span><span class="tl" style="--d:3"><span class="dm">│</span> IQR extrems (target)         <span class="dm">│</span>    123 <span class="dm">│</span></span><span class="tl" style="--d:4"><span class="dm">│</span> Z-score |z| &gt; 3 (target)     <span class="dm">│</span>    123 <span class="dm">│</span></span><span class="tl" style="--d:5"><span class="dm">│</span> Rosner (log target)          <span class="dm">│</span>      <span class="ac">0</span> <span class="dm">│</span></span><span class="tl" style="--d:6"><span class="dm">│</span> Mahalanobis χ²(0,99; 7)      <span class="dm">│</span>    152 <span class="dm">│</span></span><span class="tl" style="--d:7"><span class="dm">│</span> LOF (k = 10) &gt; 1,5           <span class="dm">│</span>     34 <span class="dm">│</span></span><span class="tl" style="--d:8"><span class="dm">└──────────────────────────────┴────────┘</span></span><span class="tl" style="--d:9"> </span><span class="tl" style="--d:10"><span class="dm">$</span> decisió</span><span class="tl cur" style="--d:11"><span class="ok">→</span> es mantenen: despeses plausibles (vols llargs,</span><span class="tl" style="--d:12">  estades llargues). Es suavitzen amb log i √y.</span></div>
-      <p style="font-size:17px">"Eliminar-los no és la millor solució": només es treuen els casos clarament falsos, i aquí no n'hi ha cap.</p>
+    <div class="col" style="gap:12px">
+      <div class="card key r"><div class="lbl">Missings</div><p style="font-size:17px">Estructurals: la pregunta no s'aplicava (estrelles si no és hotel, <code>PAQ_*</code> sense paquet) → <b>"No aplica"</b>, sense imputar. La resta: Little <b>p &lt; 10⁻¹⁶</b>, MAR → <b>MICE</b> ajustat només amb train + indicadors de missing.</p></div>
+      <div class="card r"><div class="lbl">Outliers</div><p style="font-size:17px">IQR/Z-score 123 · Mahalanobis 152 · LOF 34 · Rosner 0. Són despeses plausibles (vols llargs, estades llargues): <b>es mantenen</b> i se suavitzen amb log i √y.</p></div>
+      <div class="card r"><div class="lbl">Duplicats</div><p style="font-size:17px"><b>423</b> a train, 422 amb el mateix target: viatges repetits reals. <b>Es mantenen</b>; el test en té 179 d'idèntics.</p></div>
+      <div class="card r"><div class="lbl">AED: el target</div><p style="font-size:17px">Asimetria <b>3,20</b> (−0,09 en log): provem models sobre y, √y i log y.</p></div>
+      <span class="ref r">Apunts 3.3–3.5 · Preprocessing I i II · labs 2-ImputationMethods.R i 02_deteccioOutliers.R</span>
     </div>
   </div>
   <footer class="ft"><span>Defensa · Secció 3</span><span class="grp"></span></footer>
@@ -397,120 +377,48 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
   <footer class="ft"><span>Defensa · Secció 4 · Tema 3 Validació · apunts 2.2</span><span class="grp"></span></footer>
 </section>
 
-<!-- ============ S5 KNN ============ -->
-<section class="slide" id="s8" data-sec="Secció 5" data-title="KNN">
+<!-- ============ S5 MODELS DE BASE: KNN, CART, RF ============ -->
+<section class="slide" id="s8" data-sec="Secció 5" data-title="KNN, CART, bagging i RF">
   <svg class="decor" data-decor="contour-tr" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§5 · Models · KNN · 02_knn.R</span><span class="pg"></span></header>
-  <h2 class="r">Amb pesos per variable, el KNN passa de 349 a 229.</h2>
+  <header class="hd r"><span class="eb">§5 · Models · KNN · CART · Bagging i RF · 02–04</span><span class="pg"></span></header>
+  <h2 class="r">Models de base: cada idea de la teoria baixa l'error.</h2>
   <div class="g-45">
-    <div class="col" style="gap:16px">
-      <ul class="ul r"><li>"kNN is fooled when irrelevant features": amb 251 columnes, la distància la dominen variables que no importen.</li><li>Pesos per variable <b>ρ²</b> (Spearman dins de cada fold) i les <b>90</b> més rellevants.</li><li>Distance-weighted kNN: <b>k = 5</b>, pesos <b>1/d</b>.</li></ul>
-      <div class="row r" style="gap:30px">
-        <div class="stat"><span class="lbl">KNN lab</span><span class="v" style="color:var(--muted)">349,0</span></div>
-        <div class="stat acc"><span class="lbl">CV intern</span><span class="v">228,9</span></div>
-        <div class="stat"><span class="lbl">Test intern</span><span class="v">205,4</span></div>
-        <div class="stat"><span class="lbl">OOF</span><span class="v">221,1</span></div>
-      </div>
-      <span class="ref r">Tema 5 · apunts 4.1 (mètodes 4.2–4.3) · lab kNN-Completo.R</span>
+    <div class="col" style="gap:14px">
+      <div class="card r"><div class="lbl">KNN · 02_knn.R</div><p style="font-size:17px">Pesos per variable <b>ρ²</b> (Spearman dins de cada fold), <b>90</b> variables, <b>k = 5</b>, pesos <b>1/d</b>.</p><p class="mono" style="font-size:15px">lab 349,0 → <b class="acc">OOF 221,1</b> · test intern 205,4</p></div>
+      <div class="card r"><div class="lbl">CART · 03_cart.R</div><p style="font-size:17px">Poda per cp (xerror i 1-SE). CV de cp × minbucket × escala: <b>cp = 3,2·10⁻⁴</b>, minbucket 3, <b>log y</b>.</p><p class="mono" style="font-size:15px">caret 262,8 → <b class="acc">OOF 230,2</b> · test intern 211,4</p></div>
+      <div class="card key r"><div class="lbl">Bagging i Random Forest · 04_random_forest.R</div><p style="font-size:17px"><b>mtry = 33 ≈ p/3</b>, min.node.size 5, <b>1.000</b> arbres (error OOB estable).</p><p class="mono" style="font-size:15px">bagging 186,6 → <b class="acc">RF OOF 177,7</b> · test intern 161,6</p></div>
+      <span class="ref r">Temes 5, 7 i 8 · labs kNN-Completo.R, CART-Regr.R, RF.R</span>
     </div>
     <div class="col r" style="gap:12px">
-      <div class="row" style="justify-content:space-between;align-items:center"><div class="lbl" id="knn-lbl">RMSE CV vs k</div>
-        <div class="seg" role="group" aria-label="Gràfic KNN"><button type="button" aria-pressed="true" data-knn="k">k i nucli</button><button type="button" aria-pressed="false" data-knn="p">variables i pesos</button></div></div>
-      <div id="ch-knn"></div><div class="lg" id="lg-knn"></div>
+      <div class="row" style="justify-content:space-between;align-items:center"><div class="lbl" id="mb-lbl"></div>
+        <div class="seg" role="group" aria-label="Model"><button type="button" aria-pressed="true" data-mb="knn">KNN</button><button type="button" aria-pressed="false" data-mb="cart">CART</button><button type="button" aria-pressed="false" data-mb="rf">RF</button></div></div>
+      <div id="mb-knn"><div id="ch-knn"></div><div class="lg" id="lg-knn"></div><span id="knn-lbl" hidden></span></div>
+      <div id="mb-cart" hidden><div id="ch-cart"></div><div class="lg" id="lg-cart"></div></div>
+      <div id="mb-rf" hidden><div id="ch-rf"></div><div class="lg" id="lg-rf"></div></div>
     </div>
   </div>
   <footer class="ft"><span>Defensa · Secció 5</span><span class="grp"></span></footer>
 </section>
 
-<!-- ============ S5 CART ============ -->
-<section class="slide" id="s9" data-sec="Secció 5" data-title="Arbre de decisió (CART)">
-  <svg class="decor" data-decor="rings-bl" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§5 · Models · CART · 03_cart.R</span><span class="pg"></span></header>
-  <h2 class="r">Un arbre sol s'entén bé, però s'equivoca molt.</h2>
-  <div class="g-45">
-    <div class="col" style="gap:16px">
-      <ul class="ul r"><li>Particions que minimitzen la suma de quadrats dels residus; mida controlada amb <b>cp</b>.</li><li>Lab: arbre màxim (cp = 0) i poda per <b>xerror</b> i regla <b>1-SE</b>; caret <code>tuneLength = 20</code>.</li><li>CV de cp × minbucket × escala: <b>cp = 3,2·10⁻⁴</b>, minbucket 3, <b>log y</b>, 92 fulles.</li></ul>
-      <div class="row r" style="gap:30px">
-        <div class="stat"><span class="lbl">caret (lab)</span><span class="v" style="color:var(--muted)">262,8</span></div>
-        <div class="stat acc"><span class="lbl">CV intern</span><span class="v">236,9</span></div>
-        <div class="stat"><span class="lbl">Test intern</span><span class="v">211,4</span></div>
-        <div class="stat"><span class="lbl">OOF</span><span class="v">230,2</span></div>
-      </div>
-      <span class="ref r">Tema 7 · CART I/II · LABORATORIO-Pruning · CART-Regr.R</span>
-    </div>
-    <div class="col r" style="gap:12px">
-      <div class="lbl">RMSE CV vs log₁₀(cp) · minbucket = 3</div>
-      <div id="ch-cart"></div><div class="lg" id="lg-cart"></div>
-    </div>
-  </div>
-  <footer class="ft"><span>Defensa · Secció 5</span><span class="grp"></span></footer>
-</section>
-
-<!-- ============ S5 RF ============ -->
-<section class="slide" id="s10" data-sec="Secció 5" data-title="Bagging i Random Forest">
-  <svg class="decor" data-decor="rings" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§5 · Models · Bagging i Random Forest · 04_random_forest.R</span><span class="pg"></span></header>
-  <h2 class="r">El Random Forest supera el bagging, com diu la teoria.</h2>
-  <div class="g-45">
-    <div class="col" style="gap:16px">
-      <ul class="ul r"><li>Bagging = mitjana d'arbres sense podar sobre mostres bootstrap (<b>mtry = p</b>).</li><li>Random Forest: <b>mtry</b> predictors a l'atzar a cada partició; en regressió, m ≈ p/3.</li><li>Graella mtry × min.node.size amb ranger; error OOB estable amb <b>1.000 arbres</b>.</li></ul>
-      <div class="row r" style="gap:30px">
-        <div class="stat"><span class="lbl">Bagging OOF</span><span class="v" style="color:var(--muted)">186,6</span></div>
-        <div class="stat acc"><span class="lbl">RF OOF</span><span class="v">177,7</span></div>
-        <div class="stat"><span class="lbl">Test intern</span><span class="v">161,6</span></div>
-      </div>
-      <div class="r"><div class="lbl" style="margin-bottom:8px">Variables més importants</div><div class="row" style="gap:7px" id="rf-imp"></div></div>
-      <span class="ref r">Tema 8 · Intro-Ensemble · RF-Summary · lab RF.R</span>
-    </div>
-    <div class="col r" style="gap:12px">
-      <div class="lbl">RMSE CV vs mtry (300 arbres) · mtry = 100 és el bagging</div>
-      <div id="ch-rf"></div><div class="lg" id="lg-rf"></div>
-    </div>
-  </div>
-  <footer class="ft"><span>Defensa · Secció 5</span><span class="grp"></span></footer>
-</section>
-
-<!-- ============ S5 XGBOOST ============ -->
-<section class="slide" id="s11" data-sec="Secció 5" data-title="XGBoost">
+<!-- ============ S5 BOOSTING: XGBOOST I GBM ============ -->
+<section class="slide" id="s12" data-sec="Secció 5" data-title="Boosting: XGBoost i GBM">
   <svg class="decor" data-decor="contour-bl" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§5 · Models · XGBoost · 05_xgboost.R</span><span class="pg"></span></header>
-  <h2 class="r">XGBoost, ajustat amb l'estratègia de classe pas a pas.</h2>
+  <header class="hd r"><span class="eb">§5 · Models · Boosting · 05_xgboost.R i 06_gbm.R</span><span class="pg"></span></header>
+  <h2 class="r">Boosting: els millors models individuals.</h2>
   <div class="g2">
     <div class="col" style="gap:14px">
-      <div class="term r" style="font-size:14.5px"><span class="tl" style="--d:0"><span class="dm"># estratègia de General-Summary · RMSE CV (euros)</span></span><span class="tl" style="--d:1">1 eta = 0,1 → nrounds = 225          <span class="ac">175,2</span></span><span class="tl" style="--d:2">2 max_depth 5 · min_child_weight 10  <span class="ac">168,9</span></span><span class="tl" style="--d:3">3 subsample 1 · colsample 0,7         <span class="ac">170,1</span></span><span class="tl" style="--d:4">4 lambda 0,1                          <span class="ac">169,5</span></span><span class="tl cur" style="--d:5">5 eta = 0,02 · 5 escales del target</span></div>
-      <div class="lbl r">Graella pas 2: max_depth × min_child_weight (RMSE CV)</div>
-      <div id="ch-xgbh" class="r"></div>
+      <div class="lbl r">XGBoost · estratègia de classe pas a pas (RMSE CV)</div>
+      <div class="term r" style="font-size:14.5px"><span class="tl" style="--d:0">1 eta = 0,1 → nrounds = 225          <span class="ac">175,2</span></span><span class="tl" style="--d:1">2 max_depth 5 · min_child_weight 10  <span class="ac">168,9</span></span><span class="tl" style="--d:2">3 subsample 1 · colsample 0,7 · λ 0,1 <span class="ac">169,5</span></span><span class="tl cur" style="--d:3">4 eta = 0,02 · 5 escales del target</span></div>
+      <div class="lbl r">XGBoost · 5 escales del target · RMSE OOF (3 llavors)</div>
+      <div class="bars r" id="ch-xgbv"></div>
+      <p class="r" style="font-size:16px">La variant <b>despesa per nit</b> és la pitjor sola, però s'equivoca diferent: entra a l'ensemble amb un 19% de pes.</p>
     </div>
     <div class="col r" style="gap:12px">
-      <div class="lbl">5 variants · RMSE OOF (mitjana de 3 llavors)</div>
-      <div class="bars" id="ch-xgbv"></div>
-      <p style="font-size:17px">La variant <b>despesa per nit</b> (y/nits, pes nits²) és la pitjor sola, però és la menys correlacionada amb les altres: entra a l'ensemble amb un 19% de pes.</p>
-      <span class="ref">Tema 8 · General-Summary · Tips-Bagging-Boosting · lab Boosting.R</span>
-    </div>
-  </div>
-  <footer class="ft"><span>Defensa · Secció 5</span><span class="grp"></span></footer>
-</section>
-
-<!-- ============ S5 GBM ============ -->
-<section class="slide" id="s12" data-sec="Secció 5" data-title="GBM">
-  <svg class="decor" data-decor="ribbon-bl" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§5 · Models · GBM · 06_gbm.R</span><span class="pg"></span></header>
-  <h2 class="r">GBM, el millor model individual.</h2>
-  <div class="g-45">
-    <div class="col" style="gap:16px">
-      <ul class="ul r"><li>Paquet <code>gbm</code> del lab: treballa amb els <b>factors</b> directament i veu les dades d'una altra manera que XGBoost.</li><li>Profunditat <b>7</b>, n.minobsinnode <b>5</b>, √y, bag.fraction 0,8.</li><li>Shrinkage 0,05 → <b>0,02</b> amb <b>4.400</b> arbres.</li></ul>
-      <div class="row r" style="gap:30px">
-        <div class="stat"><span class="lbl">Valors del lab</span><span class="v" style="color:var(--muted)">245,7</span></div>
-        <div class="stat acc"><span class="lbl">OOF</span><span class="v">163,0</span></div>
-        <div class="stat"><span class="lbl">Test intern</span><span class="v">152,0</span></div>
-        <div class="stat"><span class="lbl">R² OOF</span><span class="v">0,915</span></div>
-      </div>
-      <span class="ref r">Tema 8 · lab Boosting.R · General-Summary</span>
-    </div>
-    <div class="col r" style="gap:12px">
-      <div class="lbl">RMSE CV · interaction.depth × n.minobsinnode (shrinkage 0,05)</div>
+      <div class="lbl">GBM · RMSE CV interaction.depth × n.minobsinnode (shrinkage 0,05)</div>
       <div id="ch-gbm"></div>
       <div class="row" style="gap:10px" id="gbm-steps"></div>
+      <p style="font-size:17px">GBM: profunditat <b>7</b>, n.minobsinnode <b>5</b>, √y, shrinkage <b>0,02</b>, <b>4.400</b> arbres; fa servir els factors directament. <b>OOF 163,0</b> · test intern 152,0: el millor model sol.</p>
+      <span class="ref">Tema 8 · General-Summary · Tips-Bagging-Boosting · lab Boosting.R</span>
     </div>
   </div>
   <footer class="ft"><span>Defensa · Secció 5</span><span class="grp"></span></footer>
@@ -562,11 +470,11 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
   <footer class="ft"><span>Defensa · Secció 6 · Tema 8 ensembles · Tips: SuperLearner</span><span class="grp"></span></footer>
 </section>
 
-<!-- ============ S6 KAGGLE ============ -->
-<section class="slide" id="s15" data-sec="Secció 6" data-title="Kaggle i variabilitat">
+<!-- ============ S6 KAGGLE: ENSEMBLE VS GBM ============ -->
+<section class="slide" id="s15" data-sec="Secció 6" data-title="Ensemble vs GBM a Kaggle">
   <svg class="decor" data-decor="rings-bl" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§6 · Resultats a Kaggle</span><span class="pg"></span></header>
-  <h2 class="r">El leaderboard públic és sorollós; decidim amb la CV.</h2>
+  <header class="hd r"><span class="eb">§6 · Resultats a Kaggle · Ensemble vs GBM</span><span class="pg"></span></header>
+  <h2 class="r">Al públic el GBM guanya per 2,9 €: és soroll, no un motiu per canviar.</h2>
   <div class="g-54">
     <div class="col r" style="gap:12px">
       <div class="row" style="justify-content:space-between;align-items:center"><div class="lbl">RMSE esperat de l'ensemble en una mostra de test</div>
@@ -574,15 +482,14 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
       <div id="ch-soroll"></div>
       <p style="font-size:17px" id="soroll-txt"></p>
     </div>
-    <div class="col" style="gap:16px">
-      <div class="row r" style="gap:28px">
-        <div class="stat acc"><span class="lbl">CV (OOF)</span><span class="v">157,6</span></div>
-        <div class="stat"><span class="lbl">LB ensemble</span><span class="v">187,58</span></div>
-        <div class="stat"><span class="lbl">LB GBM</span><span class="v">184,65</span></div>
-      </div>
-      <div class="card r"><div class="lbl">Per què?</div><p>El leaderboard públic usa només ~50% del test (≈755 viatges) i el final, l'altre 50%. L'RMSE depèn de pocs viatges cars: per passar de 157,6 a 187,6 en 755 viatges n'hi ha prou amb <b>un sol error d'uns 2.800 €</b>. Més del 70% de l'error ve dels viatges de més de 1.000 €.</p></div>
-      <div class="lbl r">Error per trams de despesa (OOF)</div>
-      <div class="bars r" id="ch-trams"></div>
+    <div class="col" style="gap:14px">
+      <div class="card r" style="gap:12px"><div class="lbl">Ensemble vs GBM · RMSE (euros)</div>
+        <div class="cmp"><span class="h"></span><span class="h n">Ensemble</span><span class="h n">GBM</span>
+          <span>CV OOF · 6.034 viatges</span><span class="n w">157,6</span><span class="n">163,0</span>
+          <span>Test intern · 1.204</span><span class="n w">146,7</span><span class="n">152,0</span>
+          <span>Leaderboard públic · ≈755</span><span class="n">187,58</span><span class="n w">184,65</span></div></div>
+      <div class="card r"><div class="lbl">Per què?</div><p style="font-size:17px">El públic usa només ~50% del test: <b>un sol error d'uns 2.800 €</b> el mou 30 €. Amb tot el train, l'ensemble guanya el GBM en el <b>99,9%</b> dels remostratges; en mostres de 755 viatges, en un 89%.</p></div>
+      <div class="card key r"><div class="lbl">Decisió</div><p style="font-size:17px"><b>Submission final: l'ensemble</b>, triat per CV com diu la teoria. El GBM és el millor model sol, pesa un 31% a l'ensemble i és la nostra <b>segona submission seleccionada</b>.</p></div>
     </div>
   </div>
   <footer class="ft"><span>Defensa · Secció 6</span><span class="grp"></span></footer>
@@ -630,7 +537,7 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
   <div class="prog" id="prog"></div>
   <div class="where" id="where"></div>
   <button class="nb" id="b-prev" type="button" aria-label="Diapositiva anterior">←</button>
-  <span class="cnt" id="cnt">1 / 17</span>
+  <span class="cnt" id="cnt">1 / 13</span>
   <button class="nb" id="b-next" type="button" aria-label="Diapositiva següent">→</button>
   <button class="nb" id="b-idx" type="button" aria-label="Índex (tecla I)">Índex</button>
   <button class="nb" id="b-tim" type="button" aria-label="Temporitzador de 10 minuts (tecla T)">10:00</button>
@@ -929,7 +836,10 @@ function drawKnn(mode) {
     legend($("#lg-knn"), K.per_p.map((c, i) => [col[i], c.a === 0 ? "sense pesos" : "pesos ρ^" + c.a])); $("#knn-lbl").textContent = "Millor RMSE CV per nombre de variables";
   }
 }
-drawKnn("k"); segGroup($("#s8"), "knn", drawKnn);
+drawKnn("k");
+const MB_LBL = { knn: "KNN · RMSE CV vs k (p = 90, pesos ρ²)", cart: "CART · RMSE CV vs cp (minbucket = 3)", rf: "RF · RMSE CV vs mtry (mtry = 100 és el bagging)" };
+function showMb(k) { ["knn", "cart", "rf"].forEach(m => $("#mb-" + m).hidden = m !== k); $("#mb-lbl").textContent = MB_LBL[k]; }
+showMb("knn"); segGroup($("#s8"), "mb", showMb);
 
 /* ---------- §5 CART ---------- */
 (function () {
@@ -952,7 +862,7 @@ drawKnn("k"); segGroup($("#s8"), "knn", drawKnn);
   [[33, "p/3", "acc"], [100, "bagging", ""]].forEach(([v, t, c]) => { el("line", { x1: x(v), x2: x(v), y1: f.m.t, y2: f.H - f.m.b, class: "mk " + c }, f.svg); el("text", { x: x(v) - 6, y: f.m.t + 14, "text-anchor": "end", class: "mkt " + c }, f.svg).textContent = t; });
   series(f, ss, x, y, (s, i) => `<b>mtry = ${s.xs[i]} · ${s.name}</b><br>RMSE ${fmt(s.ys[i], 1)} €`);
   legend($("#lg-rf"), R.graella.map((g, i) => [col[i], "min.node.size " + g.mns]));
-  Object.keys(R.importancia).slice(0, 7).forEach(k => { const c = document.createElement("span"); c.className = "chip"; c.textContent = k; hover(c, () => `<b>${k}</b><br>${fmt(R.importancia[k], 1)}% de la importància (impuresa)`); $("#rf-imp").appendChild(c); });
+  Object.keys(R.importancia).slice(0, 7).forEach(k => { const c = document.createElement("span"); c.className = "chip"; c.textContent = k; hover(c, () => `<b>${k}</b><br>${fmt(R.importancia[k], 1)}% de la importància (impuresa)`); const h = $("#rf-imp"); if (h) h.appendChild(c); });
 })();
 
 /* ---------- mapa de calor (XGBoost i GBM) ---------- */
@@ -975,7 +885,7 @@ function heat(host, rows, cols, get, rlab, clab, W, H) {
 }
 (function () {
   const P = DATA.xgb.pas3a, d = [...new Set(P.map(p => p.max_depth))].sort((a, b) => a - b), m = [...new Set(P.map(p => p.min_child_weight))].sort((a, b) => a - b);
-  heat($("#ch-xgbh"), d, m, (r, c) => { const p = P.find(q => q.max_depth === r && q.min_child_weight === c); return p && { rmse: p.rmse, n: p.nrounds }; }, "depth", "min_child_weight", 720, 300);
+  if ($("#ch-xgbh")) heat($("#ch-xgbh"), d, m, (r, c) => { const p = P.find(q => q.max_depth === r && q.min_child_weight === c); return p && { rmse: p.rmse, n: p.nrounds }; }, "depth", "min_child_weight", 720, 300);
   const V = DATA.xgb.variants, nm = { brut: "y", arrel: "√y", log: "log y", gamma: "objectiu gamma", taxa: "despesa per nit" }, best = Math.min(...V.map(v => v.oof));
   $("#ch-xgbv").innerHTML = V.map((v, i) => `<div class="br${v.oof === best ? " win" : ""}" data-i="${i}"><span>${nm[v.variant]}</span><span class="tr"><span class="fl" style="--w:${(v.oof - 140) / (190 - 140) * 100}%;width:var(--w);display:block;animation-delay:${i * 70}ms"></span></span><span class="vl">${fmt(v.oof, 1)}</span></div>`).join("");
   $$("#ch-xgbv .br").forEach(r => { const v = V[r.dataset.i]; hover(r, () => `<b>XGBoost · ${nm[v.variant]}</b><br>OOF ${fmt(v.oof, 1)} € · CV intern ${fmt(v.cv, 1)} €<br>${v.nrounds} iteracions · pes a l'ensemble ${fmt(100 * (DATA.ensemble.pesos["xgb_" + v.variant] || 0), 0)}%`); });
@@ -1048,7 +958,7 @@ function drawSoroll(i) {
 }
 drawSoroll(1); segGroup($("#s15"), "n", drawSoroll);
 const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-$("#ch-trams").innerHTML = DATA.ensemble.trams.map((t, i) => `<div class="br" data-i="${i}"><span>${esc(t.tram.replace("-", "–"))} €</span><span class="tr"><span class="fl" style="--w:${t.pct}%;width:var(--w);display:block;animation-delay:${i * 80}ms"></span></span><span class="vl">${fmt(t.pct, 1)}%</span></div>`).join("");
+if ($("#ch-trams")) $("#ch-trams").innerHTML = DATA.ensemble.trams.map((t, i) => `<div class="br" data-i="${i}"><span>${esc(t.tram.replace("-", "–"))} €</span><span class="tr"><span class="fl" style="--w:${t.pct}%;width:var(--w);display:block;animation-delay:${i * 80}ms"></span></span><span class="vl">${fmt(t.pct, 1)}%</span></div>`).join("");
 $$("#ch-trams .br").forEach(r => { const t = DATA.ensemble.trams[r.dataset.i]; hover(r, () => `<b>${esc(t.tram)} €</b> · ${t.n} viatges<br>RMSE ${fmt(t.rmse, 1)} € · biaix ${fmt(t.biaix, 1)} €<br>${fmt(t.pct, 1)}% de l'error quadràtic`); });
 
 /* ---------- navegació ---------- */
