@@ -491,29 +491,32 @@ patró sistemàtic més enllà d'aquesta heteroscedasticitat (figura~\ref{fig:ob
 
 %===============================================================================
 \section{Resultats a Kaggle i variabilitat}
-Al leaderboard públic, l'ensemble ha obtingut \LBens{} i el GBM \LBgbm. Són valors més alts que
-l'estimació de la validació creuada, però dins del que podem esperar per atzar:
+Al leaderboard públic, l'ensemble ha obtingut \LBens{} i el GBM \LBgbm. Kaggle indica que
+aquest leaderboard es calcula amb aproximadament el 50\% del test (uns \NLB{} viatges) i que la
+classificació final es farà amb l'altre 50\%. Els valors són més alts que l'estimació de la
+validació creuada, però dins del que podem esperar per atzar:
 
 \begin{itemize}
-  \item Si simulem molts tests de 1.509 viatges remostrejant els errors OOF de l'ensemble, el
+  \item Si simulem molts tests de \NLB{} viatges remostrejant els errors OOF de l'ensemble, el
   95\% dels RMSE cauen entre \ICbaix{} i \ICalt{}~€ (figura~\ref{fig:soroll}). Un valor com el
-  del leaderboard o més alt surt en un \PLB\% dels casos. Si el leaderboard públic només fa
-  servir una part del test, la variabilitat encara és més gran.
+  del leaderboard o més alt surt en un \PLB\% dels casos. El mateix interval val per a la meitat
+  privada: la puntuació final també pot canviar unes desenes d'euros.
   \item L'RMSE és molt sensible a pocs viatges cars: per passar de \RMSEfinal{} a \LBens{} en
-  1.509 viatges n'hi ha prou amb un sol error d'uns 4.000~€.
+  \NLB{} viatges n'hi ha prou amb un sol error d'uns \ErrUnic~€.
   \item En validació creuada, l'ensemble té de mitjana un RMSE \DifMitjana~€ més baix que el GBM
-  (desviació \DifSD~€). Que al leaderboard sigui una mica pitjor és poc habitual però possible
-  (\PDif\% dels casos simulats amb tot el test, i més si la mostra pública és més petita).
+  (desviació \DifSD~€ en mostres de \NLB{} viatges). Que al leaderboard quedi una mica per sobre
+  del GBM passa en un \PDif\% dels casos simulats: poc habitual, però possible.
 \end{itemize}
 
 Per això prenem les decisions amb la validació creuada (6.034 viatges) i no amb el
-leaderboard públic, que es basa en molts menys viatges.
+leaderboard públic, que es basa en vuit vegades menys viatges.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=.9\textwidth]{fig_soroll_leaderboard.pdf}
-  \caption{Esquerra: RMSE esperat de l'ensemble en tests de 1.509 viatges (línia blava: CV;
-  vermella: leaderboard). Dreta: diferència ensemble -- GBM en les mateixes simulacions.}
+  \caption{Esquerra: RMSE esperat de l'ensemble en tests de \NLB{} viatges, la mida de cada meitat
+  del test de Kaggle (línia blava: CV; vermella: leaderboard). Dreta: diferència ensemble -- GBM
+  en les mateixes simulacions.}
   \label{fig:soroll}
 \end{figure}
 

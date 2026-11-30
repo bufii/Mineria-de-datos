@@ -1,0 +1,145 @@
+\input{preambul}
+\usepackage{fancyvrb}
+\fvset{fontsize=\footnotesize,frame=single}
+\title{Millores possibles del model\\[2pt]\large i com fer-les --- Grup 5}
+\author{Mètodes Estadístics per a la Mineria de Dades}
+\date{Novembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Com llegir aquest document}
+Punt de partida: ensemble NNLS amb RMSE OOF (CV niada) de \textbf{157,8} (157,6 amb la regla de duplicats).
+Moltes de les idees s'han \textbf{provat de debò} amb els mateixos 10 folds de \texttt{folds\_complet}; per a cadascuna es dona
+l'RMSE individual i el de l'ensemble quan s'hi afegeix (abans de la regla de duplicats).
+Totes fan servir només mètodes de classe i no toquen el test.
+
+\begin{compte}
+L'estimació de l'RMSE té una desviació d'uns $\pm$20~€ entre folds. Una millora de 1~€ \emph{no és significativa}:
+el bootstrap aparellat de la millor combinació trobada dona una millora de 1,05~€ amb IC95\,\% $[-0{,}5;\ 2{,}7]$.
+No s'ha de vendre com un salt, i no val la pena fer-ho si no sobra temps.
+\end{compte}
+
+\section{Resum de resultats mesurats}
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{7.2cm}rrL}
+\toprule
+Prova & RMSE sol & Ensemble & Veredicte\\ \midrule
+\textit{Referència (ensemble actual)} & -- & 157,8 & \\
+GBM amb 5 llavors (mitjana) & 162,2 (abans 163,0) & 157,7 & lleugerament millor\\
+\textbf{+ GBM en $\log y$ i GBM en $y$ com a models nous} & 163,1 / 163,9 & \textbf{156,7} & \textbf{la millor}\\
+XGBoost amb 10 llavors (4 variants) & 163,1--165,3 & 157,9 & no ajuda a l'ensemble\\
+XGB $\sqrt y$ amb 25\,\% més d'arbres & 164,8 & 157,8 & res\\
+Pes 0,5 als outliers ($\ge$3 criteris) & 163,8 & 157,8 & res a l'ensemble\\
+Treure outliers ($\ge$3 criteris) de l'entrenament & 164,5 & 157,8 & res\\
+Treure les 27 variables \texttt{ACTI\_*} & 164,8 & 157,8 & res (es poden treure per simplicitat)\\
+Interaccions nits $\times$ persones/mercat/despeses & 164,6 & 158,0 & pitjor\\
+Codificació de grups (despesa/nit mitjana per destí$\times$allotjament) & 167,3 & 158,0 & pitjor\\
+NNLS amb intercept & -- & 157,8 & res\\
+Recalibrar cada model ($\hat y\cdot c$) & $\pm$1 & -- & res\\
+Regla de ``viatges semblants'' (persona + destí) & -- & 157,6--162 & res o pitjor\\
+\bottomrule
+\end{tabularx}
+\end{center}
+(Les proves amb XGBoost fan servir la variant $\sqrt y$ amb una sola llavor, que dona 164,6 i no 163,4.)
+
+\textbf{Conclusió:} el model ja és a prop del límit que permeten aquestes dades i mètodes. L'única millora clara és
+\emph{diversificar} l'ensemble amb més GBM. La resta és soroll.
+
+%=====================================================
+\section{Millora 1: més GBM a l'ensemble (recomanada)}
+
+\textbf{Per què funciona.} El GBM rep el pes més gran perquè treballa amb factors i s'equivoca diferent que XGBoost.
+Afegir GBM en altres escales dona a NNLS més columnes poc correlacionades. Fer la mitjana de llavors redueix la seva variància.
+
+\textbf{Com fer-ho} (a \texttt{06\_gbm.R}, després de l'avaluació actual). Els hiperparàmetres són els mateixos del GBM;
+només canvia l'escala i el nombre d'arbres (que cal triar amb la CV del train intern, com a la resta):
+\begin{Verbatim}
+# GBM en log(y) i en y, mateixa profunditat i shrinkage
+for (tf in c("log", "brut")) {
+  r <- cv_gbm(best$interaction.depth, best$n.minobsinnode, tf,
+              shrinkage = 0.02, ntmax = 7000, pas = 200)   # tria n.trees per CV
+  nt <- r$n.trees
+  avaluacio_final(paste0("gbm_", tf),
+    function(Xtr, ytr) ajusta_gbm(Xtr, ytr, best$interaction.depth,
+                                  best$n.minobsinnode, tf, nt, 0.02),
+    function(m, Xn) TRANSF[[tf]]$inv(predict(m, Xn, n.trees = nt)),
+    X, Xtest, D, params = list(transf = tf, n.trees = nt), paral = TRUE)
+}
+\end{Verbatim}
+\texttt{07\_ensemble.R} llegeix tots els \texttt{.rds} de \texttt{resultats\_models}, així que els models nous hi entren sols.
+A la prova es van fer servir 5800 arbres ($\log y$) i 4000 ($y$).
+
+\textbf{Mitjana de llavors al GBM} (opcional, $\approx$5 vegades més temps, unes 1,5~h):
+\begin{Verbatim}
+ajusta <- function(Xtr, ytr) lapply(SEED + 0:4, function(s)
+  ajusta_gbm(Xtr, ytr, depth, mns, transf, ntrees, shrinkage, seed = s))
+prediu <- function(ms, Xn) rowMeans(sapply(ms, function(m)
+  TRANSF[[transf]]$inv(predict(m, Xn, n.trees = ntrees))))
+\end{Verbatim}
+
+\textbf{Cost:} uns 20--30 minuts més a \texttt{06}. \textbf{Guany esperat:} $\approx$1~€ de CV, no significatiu.
+
+%=====================================================
+\section{Millores de validació (no milloren l'RMSE, però el fan més fiable)}
+
+\subsection{CV repetida per triar}
+Amb 10 folds la decisió entre dues configuracions que difereixen 1--2~€ és gairebé a l'atzar.
+Repetir la CV amb 3 llavors diferents de folds i fer la mitjana redueix aquesta variància:
+\begin{Verbatim}
+folds_rep <- lapply(1:3, function(r) { set.seed(SEED + r)
+  caret::createFolds(y[idx_train_intern], k = 10, returnTrain = TRUE) })
+# a cv_xgb / cv_gbm: bucle sobre folds_rep i mitjana dels RMSE
+\end{Verbatim}
+Triplica el temps de tuning. Útil sobretot per decidir \texttt{nrounds}/\texttt{n.trees} i l'escala.
+
+\subsection{Preprocessament dins dels folds}
+Ara MICE i l'agrupació de categories rares s'ajusten amb tot el train (sense $y$). És correcte per al test de Kaggle, però
+per a les OOF és una fuita petita. Per ser estrictes, caldria repetir aquestes passes dins de cada fold.
+L'efecte esperat és gairebé nul (no fan servir $y$), però és una resposta més sòlida si a la defensa pregunten per fuites.
+
+\subsection{Seleccionar també l'ensemble de manera niada}
+L'elecció ``NNLS'' entre 5 combinadors es fa mirant el mateix RMSE que es reporta. Amb 5 opcions i diferències de 0,1~€ l'optimisme
+és insignificant, però es pot dir explícitament que s'ha triat NNLS \emph{a priori} perquè és el metamodel del SuperLearner.
+
+%=====================================================
+\section{Idees provades que no funcionen (i per què)}
+
+\begin{description}
+\item[Més llavors a XGBoost.] Cada variant millora sola ($\sqrt y$: 163,4 $\to$ 163,1; gamma: 164,6 $\to$ 163,7),
+però l'ensemble no: la variància de les llavors ja es cance\lgem lava en combinar 5 variants semblants.
+\item[Tractar els outliers.] Treure'ls o donar-los menys pes no canvia l'ensemble. Els viatges cars són reals i el test en tindrà:
+treure'ls faria que el model no sabés predir-los.
+\item[Variables d'interacció i codificació de grups.] Els arbres de profunditat 5--7 ja troben les interaccions; afegir-les
+explícitament només afegeix soroll. La codificació per grups (mitjana de la despesa per nit en cada combinació) fa sobreajust tot i
+fer-se amb folds interns i suavitzat.
+\item[Regla de viatges ``semblants''.] Generalitzar la regla de duplicats a viatges de la mateixa persona al mateix destí
+falla: la mateixa persona fa viatges molt diferents.
+\item[Recalibrar o afegir intercept.] Els models ja estan ben calibrats en mitjana; el biaix per trams és sobretot regressió cap a la mitjana.
+\end{description}
+
+%=====================================================
+\section{Idees no provades (ordenades per interès)}
+
+\begin{enumerate}
+\item \textbf{GBM amb \texttt{distribution = \textquotedbl laplace\textquotedbl} o \texttt{\textquotedbl huber\textquotedbl}}, disponibles al paquet \texttt{gbm}. No milloraran l'RMSE
+directament, però donen un model que s'equivoca diferent, i això pot ajudar a NNLS. Es prova igual que la Millora 1.
+\item \textbf{Random Forest en $\sqrt y$ amb \texttt{mtry} ajustat.} Ara l'escala es tria després de fixar \texttt{mtry}; el seu òptim
+pot ser diferent per a cada escala. Graella petita: \texttt{mtry} $\in\{25,33,40\}\times$ escala.
+\item \textbf{Graella conjunta per a $\eta$ i profunditat a XGBoost.} La cerca per etapes pot quedar-se en un òptim local
+(a l'etapa 3b l'error puja de 168,9 a 170,1 perquè la combinació de partida no era a la graella).
+Afegir sempre la configuració actual a cada graella ho evita.
+\item \textbf{Ajustar el KNN o el CART no val la pena}: tenen pes 0 i estan 60--70~€ per sobre.
+\end{enumerate}
+
+%=====================================================
+\section{Recomanació}
+\begin{enumerate}
+\item Si hi ha temps abans del 17 de desembre: aplicar la Millora 1 (GBM en $\log y$ i en $y$), tornar a executar \texttt{06}, \texttt{07} i \texttt{08},
+i enviar-ho. És barat i coherent amb la teoria (ensemble més divers).
+\item No triar entre enviaments per la diferència al leaderboard públic: es calcula amb només $\approx$755 files (el 50\,\% del test) i la seva desviació és d'uns 20~€. La classificació final usa l'altra meitat.
+\item A la defensa, presentar aquests experiments com a ``proves de robustesa'': mostren que el model no depèn dels outliers
+ni de les variables d'activitats, i que la millora restant és dins del soroll.
+\end{enumerate}
+
+\end{document}

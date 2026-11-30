@@ -1,0 +1,592 @@
+\input{preambul}
+\title{Teoria per entendre els nostres models\\[2pt]\large Predicció de \texttt{GASTOFI\_TOTAL} --- Grup 5}
+\author{Mètodes Estadístics per a la Mineria de Dades}
+\date{Novembre de 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\bigskip
+
+Aquest document explica què fa cada model, com es calcula, per què funciona i amb quins
+paràmetres l'hem executat (scripts \texttt{00} a \texttt{07}). Tots els errors són RMSE en euros.
+
+%======================================================================
+\section{El problema i les idees bàsiques}
+
+Tenim $n=6034$ viatges de train amb resposta $y_i$ (despesa total) i 1509 de test sense resposta.
+Volem una funció $\hat f$ tal que $\hat y=\hat f(x)$ s'equivoqui poc en viatges \emph{nous}.
+
+\subsection{Mètriques}
+\[
+\text{RMSE}=\sqrt{\frac1n\sum_{i=1}^n (y_i-\hat y_i)^2},\qquad
+\text{MAE}=\frac1n\sum_i|y_i-\hat y_i|,\qquad
+R^2=1-\frac{\sum_i (y_i-\hat y_i)^2}{\sum_i (y_i-\bar y)^2}.
+\]
+La competició fa servir l'RMSE. Com que eleva l'error al quadrat, \textbf{pocs viatges cars manen molt}:
+al nostre model final, els 59 viatges de més de 3000~€ (l'1\,\% de les files) són el 30\,\% de tot l'error quadràtic.
+La predicció que minimitza l'error quadràtic esperat és la \emph{mitjana condicionada} $E[y\mid x]$.
+
+\subsection{Biaix, variància i sobreajust}
+\[
+E\big[(y-\hat f(x))^2\big]=\underbrace{\text{Biaix}[\hat f(x)]^2}_{\text{model massa simple}}
++\underbrace{\text{Var}[\hat f(x)]}_{\text{model massa sensible a les dades}}
++\underbrace{\sigma^2}_{\text{soroll irreductible}}
+\]
+\begin{itemize}\compacta
+\item \textbf{Subajust} (biaix alt): error alt a train i a test.
+\item \textbf{Sobreajust} (variància alta): error molt baix a train i alt a test; el model memoritza.
+\item Cada hiperparàmetre mou aquest equilibri. Es tria mirant l'error en dades no vistes, mai el de train.
+\end{itemize}
+
+\subsection{Paràmetres i hiperparàmetres}
+Els \textbf{paràmetres} els aprèn el model (els talls d'un arbre, el valor de cada fulla, els pesos de l'ensemble).
+Els \textbf{hiperparàmetres} els fixem abans d'entrenar ($k$, \texttt{cp}, \texttt{mtry}, la taxa d'aprenentatge\dots)
+i els triem per validació creuada.
+
+\subsection{Les dues versions de les dades}
+\begin{center}
+\begin{tabularx}{\textwidth}{llL}
+\toprule
+Versió & Columnes & Qui la fa servir i per què\\ \midrule
+Amb factors & 100 predictors & CART, bagging, RF i GBM: els arbres poden partir categories directament.\\
+Numèrica (\emph{one-hot}) & 251 columnes & KNN i XGBoost: necessiten números. Cada categòrica es converteix en indicadors 0/1 (es treu la primera categoria).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{L'escala de la resposta}
+La despesa és molt asimètrica (asimetria $\approx 3{,}2$; en logaritme $\approx-0{,}1$). Tres opcions:
+entrenar amb $z=y$, $z=\sqrt y$ o $z=\log y$ i tornar a euros amb $\hat y=\hat z$, $\hat y=\hat z^{\,2}$ o $\hat y=e^{\hat z}$.
+En escala log o arrel els viatges cars pesen menys i l'error és més \emph{relatiu}.
+Per això l'escala és un hiperparàmetre més i es tria amb l'RMSE \textbf{en euros}.
+
+\begin{compte}
+Desfer la transformació introdueix biaix: $e^{E[\log y\mid x]}\le E[y\mid x]$ (desigualtat de Jensen).
+El model en log tendeix a predir una mica per sota de la mitjana. L'ensemble ho compensa en part amb els pesos.
+\end{compte}
+
+%======================================================================
+\section{La validació: particions i folds}
+\label{sec:folds}
+
+\subsection{Per què cal}
+L'error a train és optimista (el KNN té RMSE 2,2 a train i 205 en dades noves). Cal mesurar l'error
+en files que el model no ha vist.
+
+\subsection{Les tres particions que fem (fixades a \texttt{01\_preprocessing.R}, llavor 123)}
+\begin{center}
+\begin{tikzpicture}[font=\small, c/.style={draw,minimum height=6mm,inner sep=0pt,anchor=west}]
+\node[c,minimum width=11.2cm,fill=blue!12] at (0,0) {Train complet: 6034 viatges};
+\node[c,minimum width=8.96cm,fill=green!15] at (0,-1) {(A) Train intern: 4830 (80\,\%)};
+\node[c,minimum width=2.24cm,fill=orange!30] at (8.96,-1) {Test int.: 1204};
+\node[anchor=west] at (0,-1.75) {(B) 10 folds dins del train intern, per triar hiperparàmetres:};
+\foreach \i in {0,...,9}{\node[c,minimum width=0.896cm,fill=green!15] at (\i*0.896,-2.4) {};}
+\node[c,minimum width=0.896cm,fill=red!35] at (1.792,-2.4) {val};
+\node[anchor=west] at (0,-3.15) {(C) 10 folds sobre tot el train, per a les prediccions OOF:};
+\foreach \i in {0,...,9}{\node[c,minimum width=1.12cm,fill=blue!12] at (\i*1.12,-3.8) {};}
+\node[c,minimum width=1.12cm,fill=red!35] at (3.36,-3.8) {val};
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{lllL}
+\toprule
+Partició & S'entrena amb & Es valida amb & Per a què\\ \midrule
+(A) Hold-out 80/20 & 4830 & 1204 & Comparar error de train i de test intern (sobreajust).\\
+(B) 10-fold intern & $\approx$4347 & $\approx$483 & Triar hiperparàmetres.\\
+(C) 10-fold complet & $\approx$5431 & $\approx$603 & Estimar l'RMSE final i alimentar l'ensemble.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Com funciona un $k$-fold}
+\begin{enumerate}\compacta
+\item Es reparteixen les files en $k=10$ blocs disjunts de mida similar.
+\item Per a $j=1,\dots,10$: s'entrena amb els 9 blocs restants i es prediu el bloc $j$.
+\item Al final cada fila té \textbf{exactament una} predicció, feta per un model que no l'havia vista.
+Són les prediccions \textbf{fora de fold} (OOF).
+\end{enumerate}
+Calculem l'RMSE ajuntant totes les prediccions OOF:
+\[
+\text{RMSE}_{CV}=\sqrt{\frac1n\sum_{j=1}^{10}\sum_{i\in F_j}\big(y_i-\hat f^{(-j)}(x_i)\big)^2}.
+\]
+Als apunts (mètode 2.2) es fa la mitjana dels 10 errors; la nostra versió dona un valor molt semblant
+i és la mateixa fórmula que farà servir Kaggle sobre el seu test. La desviació dels 10 RMSE
+(\texttt{sd folds}, entre 20 i 26~€) mesura com de sorollosa és l'estimació.
+
+Detalls importants:
+\begin{itemize}\compacta
+\item Els folds es creen amb \texttt{caret::createFolds}, que \textbf{estratifica} per quantils de $y$:
+cada bloc té una barreja semblant de viatges barats i cars (mitjanes entre 491 i 543~€).
+\item Es guarden en format \texttt{returnTrain=TRUE}: cada element de la llista són els índexs d'\emph{entrenament}.
+\item \textbf{Tots els models fan servir els mateixos folds}, així les comparacions són aparellades.
+\item $k=10$ és el compromís habitual: cada model s'entrena amb el 90\,\% de les dades (poc biaix) i el cost és 10 ajustos.
+\item Tot el que aprèn de $y$ es calcula dins de cada fold (p.\,ex.\ les correlacions del KNN).
+\end{itemize}
+
+\subsection{El protocol de cada model (funció \texttt{avaluacio\_final})}
+\begin{enumerate}\compacta
+\item Hiperparàmetres amb (B).
+\item Un ajust amb el train intern: RMSE de train intern i de test intern.
+\item 10 ajustos amb (C): prediccions OOF i el seu RMSE.
+\item Un ajust final amb les 6034 files i predicció del test de Kaggle.
+\end{enumerate}
+
+\begin{compte}
+Els hiperparàmetres es trien amb el 80\,\% de les files i les OOF (C) en reutilitzen, així que l'RMSE OOF
+és lleugerament optimista. El test intern (A) no ha participat en cap tria.
+\end{compte}
+
+%======================================================================
+\section{KNN ponderat (\texttt{02\_knn.R})}
+
+\begin{idea}
+Per saber quant gastarà un viatge, busco els $k$ viatges coneguts que més s'hi assemblen i faig la mitjana de la seva despesa.
+\end{idea}
+
+\subsection{Com es calcula}
+\textbf{1. Estandardització} (si no, \texttt{EDAD} pesaria molt més que un indicador 0/1):
+$z_{ij}=(x_{ij}-\bar x_j)/s_j$, amb $\bar x_j,s_j$ de les files d'entrenament.
+
+\textbf{2. Selecció i pesos de variables.} Es calcula $\rho_j=|\text{correlació de Spearman}(x_j,y)|$
+(la correlació de Pearson entre els \emph{rangs}; mesura relacions monòtones). Es queden les $p$ columnes amb $\rho_j$ més gran
+i cadascuna es multiplica per $\rho_j^{\,a}$. Amb $a=0$ totes pesen igual; com més gran és $a$, més manen les variables rellevants.
+
+\textbf{3. Distància} euclidiana:
+\[
+d(u,v)=\sqrt{\sum_{j\in S_p}\big(\rho_j^{\,a}\big)^2\,(z_{uj}-z_{vj})^2}.
+\]
+Per anar ràpid s'usa $\|u-v\|^2=\|u\|^2+\|v\|^2-2u^\top v$ amb matrius.
+
+\textbf{4. Predicció} amb els $k$ veïns més propers $N_k(x)$:
+\[
+\hat y(x)=g^{-1}\!\left(\frac{\sum_{i\in N_k(x)} w_i\,g(y_i)}{\sum_{i\in N_k(x)} w_i}\right),
+\qquad w_i=\begin{cases}1&\text{uniforme}\\ 1/(d_i+0{,}001)&\text{invers de la distància}\end{cases}
+\]
+on $g$ és l'escala (identitat o log).
+
+\begin{exemple}
+Tres veïns amb despeses 100, 150 i 300~€ a distàncies 0,5, 1 i 2. Mitjana simple: 183~€.
+Amb $w=1/d=(2,\,1,\,0{,}5)$: $(200+150+150)/3{,}5=143$~€. Manen els més propers.
+\end{exemple}
+
+\subsection{Hiperparàmetres}
+\begin{center}
+\begin{tabularx}{\textwidth}{lLlL}
+\toprule
+Paràmetre & Valors provats & Triat & Efecte\\ \midrule
+$p$ (variables) & 20, 45, 90, 130, 180, 250 & \textbf{90} & Poques: es perd informació. Moltes: soroll a la distància.\\
+$a$ (pesos $\rho^a$) & 0, 1, 2, 3, 4 & \textbf{2} & Quant manen les variables rellevants.\\
+$k$ & 1, 2, 3, 5, 7, 10, 15, 20, 30, 40 & \textbf{5} & Petit: variància. Gran: biaix.\\
+Nucli & uniforme, $1/d$ & $\boldsymbol{1/d}$ & Pes de cada veí.\\
+Escala & $y$, $\log y$ & $\boldsymbol{y}$ & \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Són $6\times5\times10\times2\times2=1200$ combinacions. Com que les distàncies només depenen de $(p,a)$,
+es calculen un cop per fold i es reaprofiten.
+
+\textbf{Resultats:} KNN bàsic del laboratori (\texttt{caret}, totes les variables, millor $k=7$): 349,0.
+Ponderat: CV 228,9; train intern 2,2; test intern 205,4; OOF 221,1. La millora ve de treure el pes a les variables irrellevants
+(\emph{maledicció de la dimensionalitat}: amb moltes dimensions tots els punts queden lluny i ``el més proper'' perd sentit).
+
+\begin{compte}
+L'RMSE de train és gairebé 0 perquè amb pes $1/d$ cada punt és el seu propi veí a distància 0.
+No és cap error: el sobreajust del KNN es jutja amb el test intern i l'OOF.
+El KNN és un mètode \emph{lazy}: entrenar és només guardar les dades.
+\end{compte}
+
+%======================================================================
+\section{Arbre de regressió CART (\texttt{03\_cart.R}, \texttt{rpart})}
+
+\begin{idea}
+Un joc de preguntes de sí o no (``més de 4 nits?'', ``hotel?'') que separa els viatges en grups homogenis.
+La predicció és la despesa mitjana del grup on cau el viatge.
+\end{idea}
+
+\subsection{Com es construeix}
+L'arbre parteix l'espai en regions $R_1,\dots,R_M$ i prediu $\hat y(x)=\bar y_{R_m}$ si $x\in R_m$.
+A cada node es prova, per a cada variable $j$ i cada tall $s$, la partició que minimitza
+\[
+\text{RSS}(j,s)=\sum_{i:\,x_{ij}<s}(y_i-\bar y_{E})^2+\sum_{i:\,x_{ij}\ge s}(y_i-\bar y_{D})^2.
+\]
+Es tria la millor i es repeteix dins de cada fill (\emph{partició binària recursiva}).
+És \textbf{avariciosa}: cada tall és el millor en aquell moment, sense mirar els següents.
+Per a un factor, els nivells s'ordenen per la mitjana de la resposta i es tallen com una variable ordenada.
+
+\begin{exemple}
+Nits $(1,2,7,8)$ i despesa $(100,200,600,700)$. Sense partir: mitjana 400, RSS = 260\,000.
+Tall a 1,5: RSS = 140\,000. Tall a 7,5: RSS = 140\,000. \textbf{Tall a 4,5: RSS = 10\,000.} Es tria 4,5 i les fulles prediuen 150 i 650.
+\end{exemple}
+
+\subsection{Poda per complexitat}
+Un arbre sense límit sobreajusta. Es penalitza el nombre de fulles $|T|$:
+\[
+R_{cp}(T)=R(T)+cp\cdot|T|\cdot R(T_0),
+\]
+on $R$ és l'RSS i $T_0$ l'arbre sense cap tall. En paraules: un tall només es queda si redueix l'error relatiu almenys en \texttt{cp}.
+\begin{itemize}\compacta
+\item \textbf{xerror mínim}: el \texttt{cp} amb menys error de validació creuada.
+\item \textbf{Regla 1-SE}: l'arbre més petit amb $\text{xerror}\le\text{xerror}_{\min}+\text{xstd}$. Més simple i interpretable.
+\end{itemize}
+
+\subsection{Hiperparàmetres}
+\begin{center}
+\begin{tabularx}{\textwidth}{lLlL}
+\toprule
+Paràmetre & Valors provats & Triat & Efecte\\ \midrule
+\texttt{cp} & $10^{-5}$ a $10^{-1{,}5}$ (15 valors) & $\boldsymbol{3{,}2\cdot10^{-4}}$ & Petit: arbre gran.\\
+\texttt{minbucket} & 3, 5, 7, 10, 20, 40 & \textbf{3} & Mínim de viatges per fulla.\\
+\texttt{minsplit} & $2\times$\texttt{minbucket} & 6 & Mínim per intentar partir un node.\\
+Escala & $y$, $\sqrt y$, $\log y$ & $\boldsymbol{\log y}$ & \\
+\texttt{xval} & & 0 & La CV la fem nosaltres.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+270 combinacions. Truc: es fa créixer un arbre gran per fold i es poda a cada \texttt{cp} sense reentrenar.
+
+\textbf{Resultats:} arbre final de 92 fulles. CV 236,9; train 203,4; test intern 211,4; OOF 230,2.
+Amb la poda del laboratori (escala $y$): màxim 211,7, xerror mínim 207,0, 1-SE 222,1 al test intern
+(29 particions amb 1-SE). La variable principal són les nits (\texttt{NPERNOC} i el seu log), després el tipus de viatge i l'allotjament.
+
+\textbf{Limitacions:} prediu a esglaons (com a molt 92 valors diferents) i té molta variància:
+canviar unes quantes files pot canviar tot l'arbre. Els ensembles resolen això.
+
+%======================================================================
+\section{Bagging i Random Forest (\texttt{04\_random\_forest.R}, \texttt{ranger})}
+
+\begin{idea}
+Preguntar a 1000 experts imperfectes i una mica diferents, i fer la mitjana. Els errors particulars de cadascun es cance\lgem en.
+\end{idea}
+
+\subsection{Bootstrap i bagging}
+\begin{enumerate}\compacta
+\item Es generen $B$ mostres \textbf{bootstrap}: $n$ files triades a l'atzar \emph{amb reposició}.
+\item A cada mostra s'entrena un arbre gran, sense podar (poc biaix, molta variància).
+\item $\displaystyle \hat y(x)=\frac1B\sum_{b=1}^B T_b(x)$.
+\end{enumerate}
+
+\subsection{Per què fer la mitjana ajuda, i què hi afegeix el Random Forest}
+Si els $B$ arbres tenen variància $\sigma^2$ i correlació $\rho$ entre ells:
+\[
+\text{Var}\Big(\tfrac1B\sum_b T_b\Big)=\rho\,\sigma^2+\frac{1-\rho}{B}\,\sigma^2 .
+\]
+Augmentar $B$ elimina el segon terme però no el primer. Per baixar $\rho$, el \textbf{Random Forest}
+sorteja a cada node \texttt{mtry} predictors i només pot tallar per un d'aquests. Així no tots els arbres comencen per les nits.
+Bagging és el cas particular $\texttt{mtry}=p$.
+
+\subsection{Error out-of-bag (OOB)}
+La probabilitat que una fila no surti en una mostra bootstrap és $(1-1/n)^n\approx e^{-1}\approx 36{,}8\,\%$.
+Cada fila es pot predir només amb els arbres que no l'han vista: és una validació gratuïta.
+L'hem usat per veure quants arbres calen (RMSE OOB: 100 $\to$ 185,2; 500 $\to$ 182,0; 1000 $\to$ 181,2; 2000 $\to$ 181,3).
+
+\begin{center}
+\includegraphics[page=1,width=0.72\textwidth]{random_forest_grafics.pdf}
+\end{center}
+
+\subsection{Hiperparàmetres}
+\begin{center}
+\begin{tabularx}{\textwidth}{lLllL}
+\toprule
+Paràmetre & Valors provats & RF & Bagging & Efecte\\ \midrule
+\texttt{mtry} & 10, 20, 33, 50, 70, 100 & \textbf{33} & 100 & Petit: arbres més diferents però pitjors.\\
+\texttt{min.node.size} & 1, 3, 5, 10 & \textbf{5} & 1 & Mida mínima d'un node per poder partir-lo.\\
+\texttt{num.trees} & 100--2000 (OOB) & \textbf{1000} & 500 & Més no sobreajusta; només costa temps.\\
+Escala & $y$, $\sqrt y$, $\log y$ & $\boldsymbol{y}$ & $y$ & 186,6 / 190,4 / 198,1.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+La graella es fa amb 300 arbres sobre els folds (B). \texttt{mtry}$=33\approx p/3$ coincideix amb la recomanació de classe per a regressió;
+1000 arbres compleix la regla ``almenys $10\times p$''.
+\texttt{respect.unordered.factors = "order"} ordena els nivells de cada factor per la mitjana de la resposta
+\emph{una sola vegada, abans de fer créixer els arbres}, i després els tracta com a ordenats.
+
+\textbf{Importància per impuresa:} per a cada variable se suma la reducció d'RSS dels talls on s'ha usat, en tots els arbres.
+Surten primer \texttt{PAISDEST} (19,7\,\%), \texttt{NPERNOC} i \texttt{LOG\_NPERNOC} ($\approx$12\,\% cadascuna).
+Compte: afavoreix variables amb molts talls possibles i reparteix la importància entre variables repetides.
+
+\textbf{Resultats (OOF):} Random Forest 177,7 i bagging 186,6, tal com prediu la teoria.
+
+%======================================================================
+\section{Boosting: la idea comuna a GBM i XGBoost}
+
+\begin{idea}
+En lloc de molts arbres independents, es fan arbres petits \textbf{un darrere l'altre}. Cada arbre nou mira on s'equivoca
+el conjunt actual i ho corregeix una mica.
+\end{idea}
+
+\[
+F_0(x)=\text{constant},\qquad F_m(x)=F_{m-1}(x)+\nu\,h_m(x),\qquad \hat y(x)=F_M(x),
+\]
+on $h_m$ és un arbre petit, $\nu\in(0,1]$ la taxa d'aprenentatge i $M$ el nombre d'arbres.
+
+\textbf{Per què ``gradient''.} Es vol minimitzar $\sum_i L(y_i,F(x_i))$. Cada arbre s'ajusta al \emph{gradient negatiu}
+(la direcció que més redueix la pèrdua):
+\[
+r_{im}=-\left.\frac{\partial L(y_i,F)}{\partial F}\right|_{F=F_{m-1}(x_i)}
+\quad\xrightarrow{\;L=\frac12(y-F)^2\;}\quad r_{im}=y_i-F_{m-1}(x_i).
+\]
+Amb error quadràtic, el gradient negatiu és simplement el residu.
+
+\begin{exemple}
+Despeses $(100,200,600,700)$. $F_0=400$; residus $(-300,-200,200,300)$. Un arbre d'un tall prediu $-250$ i $+250$.
+Amb $\nu=0{,}1$: $F_1=(375,375,425,425)$. Residus nous $(-275,-175,175,275)$. El següent arbre torna a corregir, i així milers de vegades.
+\end{exemple}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & Bagging / RF & Boosting\\ \midrule
+Arbres & grans, independents & petits, seqüencials\\
+Redueix sobretot & variància & biaix\\
+Massa arbres & no sobreajusta & sí que pot sobreajustar\\
+Para\lgem elització & entre arbres & només dins de cada arbre o entre folds\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{$\nu$ i $M$ van junts:} baixar $\nu$ demana més arbres però normalment generalitza millor.
+Per això primer es busca tot amb $\nu$ alta (ràpid) i al final es baixa i es torna a triar $M$.
+
+%======================================================================
+\section{GBM (\texttt{06\_gbm.R}, paquet \texttt{gbm})}
+
+\subsection{Algorisme que executem}
+$F_0=\bar z$ (mitjana de $z=\sqrt y$). Per a $m=1,\dots,4400$:
+\begin{enumerate}\compacta
+\item Es tria a l'atzar el 80\,\% de les files, sense reposició (\texttt{bag.fraction}: \emph{stochastic gradient boosting}).
+\item Es calculen els residus $r_i=z_i-F_{m-1}(x_i)$.
+\item S'ajusta un arbre amb com a màxim 7 talls i almenys 5 files per fulla.
+\item $F_m=F_{m-1}+0{,}02\cdot h_m$.
+\end{enumerate}
+Predicció en euros: $\hat y=F_M(x)^2$.
+
+\begin{compte}
+A \texttt{gbm}, \texttt{interaction.depth} és el \textbf{nombre de talls} de cada arbre (creix triant cada cop el millor node),
+no la profunditat estricta. Amb 7, cada arbre pot combinar fins a 7 variables.
+\end{compte}
+
+\subsection{Hiperparàmetres i procés de cerca}
+\begin{center}
+\begin{tabularx}{\textwidth}{lLlL}
+\toprule
+Paràmetre & Valors provats & Triat & Efecte\\ \midrule
+\texttt{interaction.depth} & 3, 5, 7, 9 & \textbf{7} & Ordre de les interaccions.\\
+\texttt{n.minobsinnode} & 5, 10, 20 & \textbf{5} & Gran: fulles més estables.\\
+Escala & $y$, $\sqrt y$, $\log y$ & $\boldsymbol{\sqrt y}$ & 173,0 / 172,2 / 173,2.\\
+\texttt{shrinkage} ($\nu$) & 0,05 i 0,02 & \textbf{0,02} & 172,2 $\to$ 169,6.\\
+\texttt{n.trees} ($M$) & cada 100--200, fins a 6000 & \textbf{4400} & Es llegeix de la corba de CV.\\
+\texttt{bag.fraction} & fix & 0,8 & Aleatorietat, menys sobreajust.\\
+\texttt{distribution} & fix & gaussian & Pèrdua quadràtica.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Ordre: (0) valors del laboratori (100 arbres, 1 tall, $\nu=0{,}1$): 245,7; (1) graella profunditat $\times$ mida de fulla
+amb $\nu=0{,}05$; (2) escala; (3) $\nu=0{,}02$. Amb \texttt{predict(..., n.trees = vector)} un sol ajust dona la corba sencera.
+
+\textbf{Resultats:} el millor model individual. CV 169,6; train 44,8; test intern 152,0; OOF 163,0.
+La distància entre train i test és normal en boosting; el que importa és que l'error de validació sigui el mínim.
+
+\textbf{Influència relativa:} reducció d'error acumulada per variable, normalitzada a 100:
+\texttt{NPERNOC} 39,5, \texttt{ALOJAPRIN} 11,1, \texttt{PROVDEST} 7,1, \texttt{PAISDEST} 6,9, \texttt{TRANSPRIN} 6,6.
+
+%======================================================================
+\section{XGBoost (\texttt{05\_xgboost.R})}
+
+És gradient boosting amb tres afegits principals: regularització explícita, informació de segon ordre i mostreig de columnes.
+
+\subsection{Funció objectiu}
+\[
+\text{Obj}=\sum_{i=1}^n L(y_i,\hat y_i)+\sum_{m=1}^M\Omega(h_m),\qquad
+\Omega(h)=\gamma T+\tfrac12\lambda\sum_{j=1}^T w_j^2,
+\]
+amb $T$ fulles de valor $w_j$. A cada iteració s'aproxima la pèrdua per Taylor de segon ordre amb
+$g_i=\partial L/\partial F$ i $h_i=\partial^2L/\partial F^2$. Definint $G_j=\sum_{i\in j}g_i$ i $H_j=\sum_{i\in j}h_i$,
+el valor òptim d'una fulla i el guany d'un tall són:
+\[
+w_j^*=-\frac{G_j}{H_j+\lambda},\qquad
+\text{Guany}=\frac12\left[\frac{G_E^2}{H_E+\lambda}+\frac{G_D^2}{H_D+\lambda}-\frac{(G_E+G_D)^2}{H_E+H_D+\lambda}\right]-\gamma .
+\]
+Amb error quadràtic $g_i=F_i-y_i$ i $h_i=1$: la fulla és la mitjana dels residus encongida cap a 0 per $\lambda$.
+Fem servir $\gamma=0$ (per defecte).
+
+\begin{exemple}
+Seguint l'exemple anterior, la fulla esquerra té $G=(400-100)+(400-200)=500$ i $H=2$.
+Amb $\lambda=0{,}1$: $w=-500/2{,}1=-238$ (sense regularitzar seria $-250$). Després es multiplica per $\eta$.
+\end{exemple}
+
+\subsection{Les cinc variants}
+\begin{center}
+\begin{tabularx}{\textwidth}{llLr}
+\toprule
+Variant & Què aprèn & Detall & OOF\\ \midrule
+\texttt{arrel} & $\sqrt y$ & Predicció al quadrat. & 163,4\\
+\texttt{log} & $\log y$ & Predicció exponencial. & 164,4\\
+\texttt{gamma} & $F=\log E[y]$ & Pèrdua $L=ye^{-F}+F$; $g=1-ye^{-F}$, $h=ye^{-F}$. & 164,6\\
+\texttt{brut} & $y$ & Error quadràtic directe. & 165,2\\
+\texttt{taxa} & $r=y/\text{nits}$ & Pes $N_i^2$; predicció $\hat y=N\cdot\max(\hat r,0)$. & 180,6\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Gamma:} pensada per a respostes positives i asimètriques, on la desviació creix amb la mitjana (com un GLM gamma amb enllaç log).
+A diferència de modelar $\log y$, estima directament la mitjana.
+
+\textbf{Taxa:} el pes fa que la pèrdua continuï sent l'error en euros:
+\[
+\sum_i (y_i-N_i r_i)^2=\sum_i N_i^2\Big(\tfrac{y_i}{N_i}-r_i\Big)^2 .
+\]
+Com que aquí $h_i=N_i^2$, \texttt{min\_child\_weight} (mínim de $H$ per fulla) ha de ser molt més gran.
+
+\subsection{Hiperparàmetres}
+\begin{center}
+\begin{tabularx}{\textwidth}{lLllL}
+\toprule
+Paràmetre & Valors provats & Triat & Taxa & Efecte\\ \midrule
+\texttt{eta} & 0,1 $\to$ 0,02 & 0,02 & 0,02 & Taxa d'aprenentatge.\\
+\texttt{max\_depth} & 3, 4, 5, 6, 8 (taxa: 2--4) & 5 & 3 & Profunditat de l'arbre.\\
+\texttt{min\_child\_weight} & 3--40 (taxa: 300--10000) & 10 & 1500 & Mínim de $\sum h_i$ per fulla.\\
+\texttt{subsample} & 0,6; 0,8; 1 & 1 & 0,8 & Fracció de files per arbre.\\
+\texttt{colsample\_bytree} & 0,3; 0,5; 0,7; 0,9 & 0,7 & 0,5 & Fracció de columnes per arbre.\\
+\texttt{lambda} & 0,1; 1; 5; 20 & 0,1 & 0,1 & Penalització L2 de les fulles.\\
+\texttt{nrounds} & per CV & vegeu sota & 5500 & Nombre d'arbres.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\texttt{nrounds} finals: \texttt{brut} 1700, \texttt{arrel} 1700, \texttt{log} 1500, \texttt{gamma} 3100, \texttt{taxa} 5500.
+
+\textbf{Cerca per etapes} (no totes les combinacions alhora): (1--2) $\eta=0{,}1$ i nombre d'arbres: 175,2 amb 225;
+(3a) profunditat i pes mínim: 168,9; (3b) mostreig: 170,1 (en aquesta etapa es parteix de $\lambda=1$ i la millor fila és \texttt{subsample}=1);
+(3c) $\lambda$: 169,5 (3b i 3c queden per sobre del 168,9 perquè la graella 3b no inclou la combinació 0,8--0,8 de partida); (4) $\eta=0{,}02$: \texttt{brut} baixa a 167,1. Amb \texttt{iterationrange} un sol model per fold dona la corba d'errors.
+
+\textbf{Mitjana de 3 llavors} (123, 124, 125): amb mostreig aleatori cada execució dona un model lleugerament diferent;
+fer-ne la mitjana redueix variància.
+
+\begin{center}
+\includegraphics[page=2,width=0.72\textwidth]{xgboost_grafics.pdf}
+\end{center}
+
+\textbf{Importància (Gain),} variant \texttt{arrel}: part del guany total de cada columna:
+\texttt{NPERNOC} 35\,\%, \texttt{ALOJA\_MERCAT} 17\,\%, \texttt{LOG\_NPERNOC} 10\,\%, destí estranger 9\,\%, avió 5\,\%.
+
+\textbf{XGBoost vs GBM:} mateix principi; XGBoost afegeix $\lambda,\gamma$, segona derivada, mostreig de columnes i càlcul para\lgem el.
+Les nostres execucions també difereixen en les dades (one-hot vs factors).
+
+%======================================================================
+\section{L'ensemble final (\texttt{07\_ensemble.R})}
+
+\begin{idea}
+Si dos models bons s'equivoquen en viatges diferents, una mitjana ben ponderada s'equivoca menys que qualsevol dels dos.
+\end{idea}
+
+\subsection{Stacking amb NNLS}
+Es construeix la matriu $P_{n\times 10}$ de prediccions \textbf{OOF} (una columna per model) i es busquen els pesos
+\[
+\hat w=\arg\min_{w\ge 0}\ \|y-Pw\|_2^2,\qquad \hat y=Pw .
+\]
+La restricció $w\ge0$ evita pesos estranys (molt grans amb signes oposats) quan les columnes estan tan correlacionades
+($0{,}93$ a $0{,}997$), i deixa molts models a zero. Es fan servir les OOF perquè amb prediccions de train guanyaria el model que més memoritza.
+
+\begin{center}
+\begin{tabular}{lrlr}
+\toprule
+Model & Pes & Model & Pes\\ \midrule
+GBM & 0,314 & XGB gamma & 0,109\\
+XGB log & 0,256 & XGB brut & 0,014\\
+XGB taxa & 0,195 & XGB arrel, bagging, KNN, CART & 0\\
+Random Forest & 0,127 & \textbf{Suma} & 1,015\\
+\bottomrule
+\end{tabular}
+\end{center}
+\texttt{xgb\_taxa} té un RMSE individual dolent (180,6) però molt pes: s'equivoca d'una manera diferent i això és útil.
+\texttt{xgb\_arrel}, en canvi, és el segon millor però queda a 0 perquè gairebé repeteix altres columnes. \textbf{Un pes no és una mesura de qualitat.}
+
+\subsection{CV niada}
+Per no avaluar els pesos amb les mateixes files que els han estimat: per a cada fold $j$, els pesos s'estimen amb les altres 9 parts
+i s'apliquen a $F_j$.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Combinació & RMSE CV niada & Test intern\\ \midrule
+\textbf{NNLS} (triada) & \textbf{157,8} & 146,7\\
+NNLS amb suma 1 & 157,9 & 146,0\\
+Regressió lineal & 158,3 & 148,1\\
+Mitjana dels 3 millors & 160,3 & 151,3\\
+Millor model individual & 166,6 & 150,6\\
+\bottomrule
+\end{tabular}
+\end{center}
+``Millor individual'' dona 166,6 i no 163,0 perquè el model també es tria dins de cada fold.
+
+\subsection{Regles finals}
+\begin{itemize}\compacta
+\item \textbf{Límit inferior:} cap predicció per sota de la mínima de train (13,95~€).
+\item \textbf{Duplicats exactes:} si un viatge és idèntic en totes les columnes originals a un o més de train, es prediu la mitjana del seu $y$.
+És un 1-NN a distància 0. Es valida buscant duplicats només en \emph{altres} folds (643 files de train; error absolut mitjà 0,10~€).
+Afecta 179 files de test. Millora 157,8 $\to$ 157,6.
+\end{itemize}
+Són viatges repetits reals (per això es mantenen al preprocessament). La millora és petita perquè els arbres ja els prediuen molt bé.
+
+%======================================================================
+\section{Resum i interpretació dels resultats}
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Model & Train intern & CV intern & Test intern & OOF\\ \midrule
+\textbf{Ensemble final} & -- & -- & 146,7 & \textbf{157,6}\\
+GBM & 44,8 & 169,6 & 152,0 & 163,0\\
+XGB arrel & 74,3 & 169,5 & 150,6 & 163,4\\
+XGB log & 92,3 & 170,8 & 156,8 & 164,4\\
+XGB gamma & 61,5 & 172,2 & 152,6 & 164,6\\
+XGB brut & 70,7 & 167,1 & 154,4 & 165,2\\
+Random Forest & 78,8 & 186,6 & 161,6 & 177,7\\
+XGB taxa & 86,0 & 188,3 & 166,3 & 180,6\\
+Bagging & 70,7 & 195,5 & 167,7 & 186,6\\
+KNN ponderat & 2,2 & 228,9 & 205,4 & 221,1\\
+CART & 203,4 & 236,9 & 211,4 & 230,2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Per què el test intern és més baix que la CV?} És una sola partició de 1204 files; si hi cauen menys casos difícils, l'error baixa.
+Això mostra com de sorollós és l'RMSE amb cues llargues.
+
+\textbf{Leaderboard:} ensemble 187,58 i GBM 184,65. Kaggle el calcula amb aproximadament el 50\,\% del test
+($\approx$755 viatges) i la classificació final es fa amb l'altre 50\,\%. El bootstrap dels errors OOF per a 755 files
+dona un interval del 95\,\% aproximat de $[124,\,205]$: els valors hi caben (un 187,6 o més surt el 9\,\% de les vegades),
+i una diferència de 3~€ entre dos enviaments no permet dir quin és millor. La puntuació final, amb l'altra meitat,
+també pot moure's unes desenes d'euros.
+
+\textbf{On falla el model} (OOF final):
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Despesa real & $n$ & RMSE & Biaix (real $-$ predit) & \% error quadràtic\\ \midrule
+$<350$ & 3049 & 46,6 & $-12{,}4$ & 4,4\\
+350--1000 & 2274 & 124,0 & $-20{,}7$ & 23,3\\
+1000--3000 & 652 & 311,2 & 64,9 & 42,1\\
+$>3000$ & 59 & 875,3 & 427,2 & 30,1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Els cars es prediuen per sota i els barats per sobre (\emph{regressió cap a la mitjana}). Part d'aquest patró apareix
+sempre que s'agrupa segons el valor \emph{real}, encara que el model estigui ben calibrat.
+
+%======================================================================
+\section{Preguntes probables a la defensa}
+\begin{description}
+\item[Què és l'OOF?] La predicció de cada fila feta pel model del fold que no la conté.
+\item[Per què RF millora el bagging?] Sorteja variables a cada node, baixa la correlació entre arbres i, amb això, la variància de la mitjana.
+\item[RF pot sobreajustar amb massa arbres?] Afegir arbres no; la profunditat i \texttt{min.node.size} sí que influeixen. El boosting sí que pot amb massa iteracions.
+\item[Per què estandarditzeu al KNN i no als arbres?] La distància depèn de l'escala; un tall d'arbre només depèn de l'ordre.
+\item[Per què NNLS?] Pesos interpretables i estables amb models molt correlacionats.
+\item[Hi ha fuita de dades?] El target no s'usa per transformar predictors i el que aprèn del target es fa dins dels folds.
+Limitacions menors: la imputació i l'agrupació de categories s'ajusten amb tot el train (sense $y$); els pesos de l'ensemble es validen
+sobre OOF generades amb folds compartits.
+\item[Per què no elimineu outliers?] Són despeses plausibles i el test també en tindrà.
+\end{description}
+
+\end{document}

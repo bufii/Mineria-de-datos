@@ -1,0 +1,27 @@
+% Preambul compartit pels documents de la carpeta explicacions
+% (només paquets bàsics, ja inclosos a TinyTeX)
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[catalan]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,longtable,xcolor,graphicx}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+% Figures dels models: funciona des de Kaggle/explicacions i des del repositori
+\graphicspath{{../Treball regresió/Dades i explicacions/resultats_models/}{../Dades i explicacions/resultats_models/}}
+% Caixes de color per a idees, exemples i avisos
+\newsavebox{\caixa}
+\newenvironment{capsa}[3]{\def\fons{#1}\def\vora{#2}\par\medskip\noindent
+  \begin{lrbox}{\caixa}\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule}
+  \setlength{\parskip}{4pt}\textbf{\color{\vora}#3}\par}
+  {\end{minipage}\end{lrbox}\fcolorbox{\vora}{\fons}{\usebox{\caixa}}\par\medskip}
+\newenvironment{idea}{\begin{capsa}{blue!5}{blue!45!black}{Idea intuïtiva}}{\end{capsa}}
+\newenvironment{exemple}{\begin{capsa}{black!3}{black!55}{Exemple petit}}{\end{capsa}}
+\newenvironment{compte}{\begin{capsa}{orange!8}{orange!70!black}{Compte}}{\end{capsa}}
+\newcommand{\compacta}{\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}

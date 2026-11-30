@@ -27,9 +27,10 @@ a partir de les característiques del viatge i del viatger. La mètrica és l'**
 - **Test intern:** el 20% del train que reservem i que el model no veu mai.
 - **OOF:** validació creuada 10-fold sobre tot el train (cada viatge el prediu
   un model que no l'ha vist). És la nostra estimació principal de l'error.
-- **Leaderboard públic de Kaggle:** ensemble 187,58 · GBM 184,65. Estan dins de la
-  variabilitat esperada per a un test de 1.509 viatges (interval del 95% aproximat:
-  132–190). Està explicat a la secció 7 de l'informe.
+- **Leaderboard públic de Kaggle:** ensemble 187,58 · GBM 184,65. Kaggle el calcula amb
+  ~50% del test (uns 755 viatges); la classificació final usa l'altre 50%. Amb aquesta mida,
+  l'interval del 95% esperat és aproximadament 124–205, així que els valors hi caben.
+  Està explicat a la secció 7 de l'informe.
 
 La taula completa (amb el train intern, la CV interna i el $R^2$) la genera
 l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
@@ -41,6 +42,7 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
 ```
 .
 ├── README.md
+├── explicacions/                  # teoria dels models i millores possibles (.tex + .pdf)
 ├── Scripts/                       # tot el codi, en ordre d'execució
 │   ├── executar_tot.R             # executa del 01 al 08 en ordre
 │   ├── 00_funcions_comunes.R      # funcions compartides i protocol de validació
@@ -138,6 +140,10 @@ s'estima només amb train.
 
 Explicació completa, amb gràfics i referències a la teoria de classe:
 [`Dades i explicacions/informe_models/informe_models.pdf`](Dades%20i%20explicacions/informe_models/informe_models.pdf)
+
+Teoria dels models (què fan, com es calculen, paràmetres i folds) i millores possibles:
+[`explicacions/teoria_models.pdf`](explicacions/teoria_models.pdf) ·
+[`explicacions/millores_possibles.pdf`](explicacions/millores_possibles.pdf)
 
 Presentació de la defensa (HTML interactiu, versió clara i fosca; s'obre amb el navegador):
 [`Dades i explicacions/presentacio/presentacio_defensa.html`](Dades%20i%20explicacions/presentacio/presentacio_defensa.html)

@@ -110,7 +110,9 @@ principal). La taula completa es regenera a resultats_models/resum_models.csv.
   CART                         211,4         230,2
 
   Kaggle (leaderboard públic): ensemble 187,58 | GBM 184,65.
-  Està explicat a la secció 7 de l'informe: és variabilitat de la mostra del test.
+  El leaderboard públic usa ~50% del test (~755 viatges); el final, l'altre 50%.
+  Està explicat a la secció 7 de l'informe: és variabilitat de la mostra del test
+  (interval del 95% esperat amb 755 viatges: 124-205).
 
 
 --------------------------------------------------------------------------------

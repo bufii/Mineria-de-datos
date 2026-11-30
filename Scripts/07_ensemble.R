@@ -174,8 +174,11 @@ saveRDS(list(resum_models = resum, combinacions = tc, metode = metode, pesos = s
              diagnostic_trams = diag),
         file.path(DIR_RES, "ensemble.rds"))
 cat(sprintf("\n>>> RMSE estimat (OOF, CV niada) del model final: %.2f euros\n", rmse(y, p_final_oof)))
-cat(sprintf(">>> Interval orientatiu per a un test de %d files (bootstrap de l'error OOF): ", nrow(te0)))
+# Kaggle calcula el leaderboard públic amb ~50% del test i la classificació final
+# amb l'altre ~50%: cada puntuació es basa només en uns 755 viatges.
+n_lb <- ceiling(nrow(te0) / 2)
+cat(sprintf(">>> Interval orientatiu per a cada meitat del test (%d files, bootstrap de l'error OOF): ", n_lb))
 set.seed(SEED); e2 <- (y - p_final_oof)^2
-b <- replicate(2000, sqrt(mean(sample(e2, nrow(te0), replace = TRUE))))
+b <- replicate(2000, sqrt(mean(sample(e2, n_lb, replace = TRUE))))
 cat(sprintf("[%.1f, %.1f]\n", quantile(b, .025), quantile(b, .975)))
 invisible(dev.off())

@@ -201,16 +201,18 @@ invisible(dev.off())
 
 
 # 4. SOROLL DEL LEADERBOARD ====================================================
-# Simulem molts "tests" de 1509 viatges remostrejant els errors OOF de l'ensemble:
-# així veiem quin rang de RMSE és normal esperar només per l'atzar de la mostra.
+# Kaggle calcula el leaderboard públic amb ~50% del test (i el privat, el final, amb
+# l'altre ~50%). Simulem molts "tests" d'aquesta mida remostrejant els errors OOF de
+# l'ensemble: així veiem quin rang de RMSE és normal esperar només per l'atzar de la mostra.
+N_LB <- ceiling(nrow(te0) / 2)   # 755 viatges
 set.seed(SEED)
 e2_ens <- (y - E$oof_final)^2; e2_gbm <- (y - M$gbm$oof)^2
-sim <- t(replicate(5000, { i <- sample(D$n, nrow(te0), replace = TRUE)
+sim <- t(replicate(5000, { i <- sample(D$n, N_LB, replace = TRUE)
   c(ens = sqrt(mean(e2_ens[i])), dif = sqrt(mean(e2_ens[i])) - sqrt(mean(e2_gbm[i]))) }))
 pdf(file.path(DIR_FIG, "fig_soroll_leaderboard.pdf"), width = 9, height = 3.8)
 par(mfrow = c(1, 2), mar = c(4.2, 4.2, 2, 1))
 hist(sim[, "ens"], breaks = 50, col = "#c6dbef", border = "white", xlab = "RMSE (euros)",
-     main = "RMSE de l'ensemble en tests de 1509 files")
+     main = sprintf("RMSE de l'ensemble en tests de %d files (50%%)", N_LB))
 abline(v = E$rmse_oof_final, lwd = 2, col = "#08519c"); abline(v = LB[["ensemble"]], lwd = 2, col = "red", lty = 2)
 legend("topright", c("Estimació CV", "Leaderboard"), col = c("#08519c", "red"), lty = c(1, 2), lwd = 2, bty = "n", cex = .8)
 hist(sim[, "dif"], breaks = 50, col = "#c6dbef", border = "white", xlab = "RMSE ensemble - RMSE GBM",
@@ -230,7 +232,10 @@ writeLines(c(macro("ICbaix", soroll$ic95[1]), macro("ICalt", soroll$ic95[2]), ma
              macro("PctErrCent", 100 * mean(abs(y - E$oof_final) < 100)),
              macro("PctErrRel", 100 * mean(abs(y - E$oof_final) / y < 0.25)),
              macro("MAEfinal", mean(abs(y - E$oof_final))),
-             macro("RMSEcars", rmse(y[y > 1000], E$oof_final[y > 1000]))),
+             macro("RMSEcars", rmse(y[y > 1000], E$oof_final[y > 1000])),
+             # Mida de cada meitat del test i error únic que bastaria per passar de la CV al leaderboard
+             sprintf("\\newcommand{\\NLB}{%s}", format(N_LB, big.mark = ".")),
+             macro("ErrUnic", sqrt(N_LB * (LB[["ensemble"]]^2 - E$rmse_oof_final^2)), 0)),
            file.path(DIR_TAU, "valors.tex"))
 
 
