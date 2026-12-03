@@ -549,17 +549,23 @@ els últims models són petites comparades amb la desviació entre grups (uns \B
 RMSE de CV: \textbf{\BstRMSE{}~€} (MAE \BstMAE{}~€). Mitjana entre grups \BstMitj{}~€ i variància \BstVar{}.
 
 \subsection{Filtre de viatges extrems (\texttt{12\_filtre\_extrems.R})}\label{sec:filtre}
-Al train, els viatges intercontinentals són els més cars: \MitjAmerica{}~€ de mitjana a Amèrica i
-\MitjMon{}~€ a la resta del món, contra \MitjEspanya{}~€ a Espanya. El filtre salta quan un viatge és a Amèrica,
-en avió, de 14 nits o més i amb allotjament de pagament. Els \NAlarma{} viatges de train amb aquest perfil
-costen \MitjAlarma{}~€ de mitjana, contra \MitjResta{}~€ de la resta. Aquests viatges els prediu un GBM sobre
-$\log y$: en aquesta escala els efectes es multipliquen i el model s'atreveix a predir més amunt. Al test salta
-en 4 viatges.
+El filtre salta quan un viatge és a Amèrica, en avió, de 14 nits o més i amb allotjament de pagament. Al test
+salta en 4 viatges, que prediu un GBM sobre $\log y$ en lloc del model general.
 
-\textbf{D'on surt el filtre.} El perfil surt de mirar on discrepen més els models al test (el VIAJE\_006962 hi
-surt entre els primers).
-No és, per tant, una troballa de la validació creuada: al train el filtre \emph{empitjora} l'RMSE de \BstRMSE{} a
-\FilRMSE{}~€, i la millora al leaderboard públic ve gairebé tota d'aquest viatge.
+\textbf{Factor real 1: aquest perfil és d'outliers.} Amb la regla $|z|>3$ del laboratori, només el \PctOut\% dels
+viatges de train són outliers (\NOut). Dels \NAlarma{} viatges amb el perfil del filtre ho són el
+\textbf{\PctOutAlarma\%}, i costen \MitjAlarma{}~€ de mitjana, contra \MitjResta{}~€ de la resta. Mirat al revés, el
+\PctOutInter\% dels outliers són viatges intercontinentals, el \PctOutAvio\% van en avió, el \PctOutPag\% tenen
+allotjament de pagament i el \PctOutNits\% duren 14 nits o més.
+
+\textbf{Factor real 2: l'error creix amb la despesa.} La desviació de l'error és proporcional a la despesa (pendent
+\PendentLog{} en escala logarítmica). Per això té sentit modelar aquests viatges en $\log y$, on els efectes es
+multipliquen en lloc de sumar-se.
+
+\textbf{D'on surt la idea i quins límits té.} Vam buscar aquest perfil mirant on discrepen més els models al test (el VIAJE\_006962
+hi surt entre els primers). La validació
+creuada no millora amb el filtre (passa de \BstRMSE{} a \FilRMSE{}~€), i la millora al leaderboard públic ve gairebé
+tota d'aquest viatge.
 
 \subsection{Dos models: el de Kaggle i el de les mesures internes}
 \begin{table}[H]

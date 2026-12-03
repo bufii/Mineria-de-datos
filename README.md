@@ -29,8 +29,9 @@ Leaderboard públic de Kaggle: **154,82**.
 \* Puntuació d'una versió anterior del mateix script.
 
 - **Mitjana i variància:** de l'RMSE en 10 grups de viatges, amb prediccions fora de fold (`13_resum_final.R`).
-- **El filtre** surt de mirar on discrepen més els models al test, no de la validació creuada, que
-  empitjora una mica. Per això presentem també el model sense filtre.
+- **El filtre** té un factor real: els 19 viatges de train amb aquest perfil són tots outliers (|z| > 3), i al
+  conjunt només ho és el 2%. La idea va sortir de mirar on discrepen més els models al test, i la CV empitjora una
+  mica. Per això presentem també el model sense filtre.
 
 La taula completa (amb el train intern, la CV interna i el $R^2$) la genera
 l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.

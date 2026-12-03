@@ -55,10 +55,20 @@ al <- readRDS(file.path(DIR_RES, "filtre_extrems.rds"))$alarma_train
 w <- readRDS(file.path(DIR_RES, "boosting_sl.rds"))$pesos
 mil <- function(x) formatC(round(x), big.mark = ".", decimal.mark = ",", format = "d")
 top1 <- y >= quantile(y, .99)
+# Outliers amb la regla |z| > 3 (lab 02_deteccioOutliers.R): quin perfil tenen?
+out <- abs(y - mean(y)) / sd(y) > 3; pct <- function(v) formatC(100 * mean(v), format = "f", digits = 0)
+inter <- D$train$PAISDEST %in% c("América", "Resto del mundo"); avio <- D$train$TRANSPRIN == "Transporte aéreo"
+pag <- D$train$ALOJA_MERCAT == 1; nits <- D$train$NPERNOC >= 14
+cat(sprintf("Outliers: %d (%s%%). Amb el perfil del filtre: %s%%\n", sum(out), pct(out), pct(out[al])))
+# La dispersió de l'error creix com la despesa? (pendent 1 en log = proporcional)
+p11 <- P[["Boosting + SVR (11)"]]; dec <- cut(p11, quantile(p11, 0:10 / 10), include.lowest = TRUE)
+pend <- coef(lm(log(tapply(y - p11, dec, sd)) ~ log(tapply(y, dec, mean))))[2]
 m <- function(nom, v) sprintf("\\newcommand{\\%s}{%s}", nom, v)
 res <- function(i) R[match(i, R$model), ]
 b <- res("Boosting + SVR (11)"); f <- res("Boosting + filtre (12)")
-writeLines(c(m("BstRMSE", n1(b$rmse)), m("BstMAE", n1(b$mae)), m("BstMitj", n1(b$mitjana)), m("BstVar", n1(b$variancia, 0)), m("BstSD", n1(b$sd)),
+writeLines(c(m("NOut", sum(out)), m("PctOut", pct(out)), m("PctOutAlarma", pct(out[al])), m("PctOutInter", pct(inter[out])),
+  m("PctOutAvio", pct(avio[out])), m("PctOutNits", pct(nits[out])), m("PctOutPag", pct(pag[out])), m("PendentLog", n1(pend, 2)),
+  m("BstRMSE", n1(b$rmse)), m("BstMAE", n1(b$mae)), m("BstMitj", n1(b$mitjana)), m("BstVar", n1(b$variancia, 0)), m("BstSD", n1(b$sd)),
   m("FilRMSE", n1(f$rmse)), m("FilMitj", n1(f$mitjana)), m("FilVar", n1(f$variancia, 0)), m("FilSD", n1(f$sd)),
   m("NAlarma", sum(al)), m("MitjAlarma", mil(mean(y[al]))), m("MitjResta", mil(mean(y[!al]))),
   m("MitjAmerica", mil(mean(y[D$train$PAISDEST == "América"]))), m("MitjMon", mil(mean(y[D$train$PAISDEST == "Resto del mundo"]))),

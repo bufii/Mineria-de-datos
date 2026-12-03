@@ -5,7 +5,11 @@
 #  viatge fa saltar l'alarma, el predim amb un GBM sobre log(despesa), que
 #  multiplica els efectes i s'atreveix a predir més amunt. La resta, amb el 11.
 #
-#  D'on surt el filtre: de mirar on discrepen més els models al test (VIAJE_006962
+#  Factor real: al train, els 19 viatges amb aquest perfil són TOTS outliers (|z| > 3),
+#  i al conjunt només ho és el 2% (script 13). L'error creix en proporció a la despesa,
+#  i per això aquests viatges es modelen en log.
+#
+#  D'on surt la idea: de mirar on discrepen més els models al test (VIAJE_006962
 #  hi surt entre els primers). No surt de la validació creuada. El filtre
 #  s'aplica igual a tots els viatges amb aquest perfil.
 #
