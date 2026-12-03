@@ -78,8 +78,8 @@ en files que el model no ha vist.
 \begin{center}
 \begin{tikzpicture}[font=\small, c/.style={draw,minimum height=6mm,inner sep=0pt,anchor=west}]
 \node[c,minimum width=11.2cm,fill=blue!12] at (0,0) {Train complet: 6034 viatges};
-\node[c,minimum width=8.96cm,fill=green!15] at (0,-1) {(A) Train intern: 4830 (80\,\%)};
-\node[c,minimum width=2.24cm,fill=orange!30] at (8.96,-1) {Test int.: 1204};
+\node[c,minimum width=8.96cm,fill=green!15] at (0,-1) {(A) Train intern: 4833 (80\,\%)};
+\node[c,minimum width=2.24cm,fill=orange!30] at (8.96,-1) {Test int.: 1201};
 \node[anchor=west] at (0,-1.75) {(B) 10 folds dins del train intern, per triar hiperparàmetres:};
 \foreach \i in {0,...,9}{\node[c,minimum width=0.896cm,fill=green!15] at (\i*0.896,-2.4) {};}
 \node[c,minimum width=0.896cm,fill=red!35] at (1.792,-2.4) {val};
@@ -93,7 +93,7 @@ en files que el model no ha vist.
 \begin{tabularx}{\textwidth}{lllL}
 \toprule
 Partició & S'entrena amb & Es valida amb & Per a què\\ \midrule
-(A) Hold-out 80/20 & 4830 & 1204 & Comparar error de train i de test intern (sobreajust).\\
+(A) Hold-out 80/20 & 4833 & 1201 & Comparar error de train i de test intern (sobreajust).\\
 (B) 10-fold intern & $\approx$4347 & $\approx$483 & Triar hiperparàmetres.\\
 (C) 10-fold complet & $\approx$5431 & $\approx$603 & Estimar l'RMSE final i alimentar l'ensemble.\\
 \bottomrule
@@ -117,8 +117,13 @@ i és la mateixa fórmula que farà servir Kaggle sobre el seu test. La desviaci
 
 Detalls importants:
 \begin{itemize}\compacta
-\item Els folds es creen amb \texttt{caret::createFolds}, que \textbf{estratifica} per quantils de $y$:
-cada bloc té una barreja semblant de viatges barats i cars (mitjanes entre 491 i 543~€).
+\item \textbf{Particions per grups.} A train hi ha 683 viatges que tenen algun bessó exacte (260 grups).
+Si un viatge és a validació i el seu bessó a entrenament, el model ``ja l'ha vist'' i l'error surt optimista.
+Per això cada grup va sencer al mateix costat: el hold-out (A) es fa amb \texttt{createDataPartition}
+sobre els grups (estratificat pel target mitjà del grup) i els folds (B) i (C) amb \texttt{caret::groupKFold}.
+És el que demanen els Tips: ``un conjunto de validación independiente del de entrenamiento''.
+\item \texttt{groupKFold} no estratifica per $y$, però amb 10 folds de $\approx$600 viatges les mitjanes
+dels blocs queden semblants.
 \item Es guarden en format \texttt{returnTrain=TRUE}: cada element de la llista són els índexs d'\emph{entrenament}.
 \item \textbf{Tots els models fan servir els mateixos folds}, així les comparacions són aparellades.
 \item $k=10$ és el compromís habitual: cada model s'entrena amb el 90\,\% de les dades (poc biaix) i el cost és 10 ajustos.
@@ -576,6 +581,18 @@ Els cars es prediuen per sota i els barats per sobre (\emph{regressió cap a la 
 sempre que s'agrupa segons el valor \emph{real}, encara que el model estigui ben calibrat.
 
 %======================================================================
+\section{Model final (\texttt{11} i \texttt{12})}
+L'ensemble de \texttt{07} és el punt de partida, però el model que presentem és posterior:
+\begin{itemize}
+\item \textbf{\texttt{11\_boosting\_superlearner.R}}: XGBoost en quatre escales, un GBM i una SVR, combinats amb NNLS.
+RMSE de CV 152,3 (mitjana entre els 10 grups 150,7; variància 574).
+\item \textbf{\texttt{12\_filtre\_extrems.R}}: el mateix model, però els viatges a Amèrica en avió, de 14 nits o més i amb
+allotjament de pagament els prediu un GBM en $\log y$. Leaderboard públic 154,82; RMSE de CV 155,6 (mitjana 153,7;
+variància 661). El perfil surt de mirar on discrepen més els models al test, no de la CV.
+\end{itemize}
+La SVR ajusta una funció que ignora els errors de menys de $\varepsilon$ i penalitza els més grans amb un cost $C$; el
+nucli gaussià li permet captar relacions no lineals. L'explicació completa és a \texttt{informe\_models.pdf}.
+
 \section{Preguntes probables a la defensa}
 \begin{description}
 \item[Què és l'OOF?] La predicció de cada fila feta pel model del fold que no la conté.

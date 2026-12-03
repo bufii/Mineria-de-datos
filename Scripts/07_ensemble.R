@@ -15,11 +15,12 @@
 #       - stacking amb una regressió lineal (Tema 1, mètode 1.6).
 #     Perquè no ens enganyem, cada combinació s'avalua amb validació creuada
 #     NIADA: els pesos s'estimen sense el fold que després avaluem.
-#  3. Dues regles finals, també validades per CV:
+#  3. Dues regles finals, també validades:
 #       - duplicats exactes: si un viatge de test és idèntic (dades originals) a
 #         un o més de train, li posem la mitjana del seu target. És un KNN amb
 #         k = 1 i distància 0. A 01 vam veure que els duplicats de train tenen
-#         sempre el mateix target;
+#         sempre el mateix target. Com que els folds són per grups, la regla es
+#         valida deixant-ne un fora dins de cada grup de bessons;
 #       - límit inferior: cap predicció per sota de la despesa mínima de train.
 #  4. Escrivim la submission final.
 #  Com a tots els scripts, només es fan servir train.csv i test.csv.
@@ -115,20 +116,24 @@ print(round(setNames(comb_final$w, colnames(O)), 3)); cat("Intercept:", round(co
 # 3. REGLES DE POSTPROCÉS ======================================================
 titol("3. REGLES DE POSTPROCÉS (validades amb les mateixes particions)")
 ## 3.1 Duplicats exactes (dades originals): 1-NN a distància 0 --------------------
-# Per validar-la sense fer trampa, a cada fila de train només li busquem
-# duplicats que siguin en un ALTRE fold (com passaria amb un viatge nou).
+# Els folds són per grups (01, secció 10): un viatge i els seus bessons sempre
+# cauen al mateix fold, i per tant les OOF dels models ja tracten cada viatge com
+# si fos nou. La regla la validem a part deixant-ne un fora dins de cada grup
+# (leave-one-out): a cada viatge amb bessons li posem la mitjana del target dels
+# ALTRES viatges idèntics, que és el que passarà amb els viatges de test que
+# tenen un bessó a train. Així el vector final barreja, com al test, viatges
+# nous (predits pels models) i viatges repetits (predits per la regla).
 cols <- setdiff(names(te0), "ID")
 clau_tr <- do.call(paste, c(tr0[, cols], sep = "\r"))
 clau_te <- do.call(paste, c(te0[, cols], sep = "\r"))
-fold_de <- integer(n); for (k in seq_along(folds)) fold_de[setdiff(seq_len(n), folds[[k]])] <- k
-dup_oof <- rep(NA_real_, n)                 # només amb files d'ALTRES folds (sense fuita)
-for (g in split(seq_len(n), clau_tr)) if (length(g) > 1) for (i in g) {
-  j <- g[fold_de[g] != fold_de[i]]; if (length(j)) dup_oof[i] <- mean(y[j]) }
+dup_oof <- rep(NA_real_, n)                 # leave-one-out dins de cada grup de bessons
+for (g in split(seq_len(n), clau_tr)) if (length(g) > 1) for (i in g) dup_oof[i] <- mean(y[setdiff(g, i)])
 dup_test <- unname(tapply(y, clau_tr, mean)[clau_te])
-cat(sprintf("Files de train amb duplicat exacte en un altre fold: %d | files de test amb duplicat a train: %d\n",
-            sum(!is.na(dup_oof)), sum(!is.na(dup_test))))
-cat(sprintf("Error absolut mitjà de la regla en aquestes files (OOF): %.2f euros\n",
-            mean(abs(dup_oof - y), na.rm = TRUE)))
+cat(sprintf("Files de train amb algun bessó: %d (%.1f%%) | files de test amb bessó a train: %d (%.1f%%)\n",
+            sum(!is.na(dup_oof)), 100 * mean(!is.na(dup_oof)), sum(!is.na(dup_test)), 100 * mean(!is.na(dup_test))))
+cat(sprintf("Regla a les files amb bessó: error absolut mitjà %.2f euros | RMSE %.2f (el model combinat hi fa %.2f)\n",
+            mean(abs(dup_oof - y), na.rm = TRUE), rmse(y[!is.na(dup_oof)], dup_oof[!is.na(dup_oof)]),
+            rmse(y[!is.na(dup_oof)], pred_comb[[metode]][!is.na(dup_oof)])))
 regla_dup <- function(p, dup) ifelse(is.na(dup), p, dup)
 
 ## 3.2 Límit inferior -----------------------------------------------------------
@@ -170,6 +175,8 @@ cat("Resum del target de train:\n"); print(summary(y))
 escriure_submission(te0$ID, p_test, "submission_final.csv")
 saveRDS(list(resum_models = resum, combinacions = tc, metode = metode, pesos = setNames(comb_final$w, colnames(O)),
              intercept = comb_final$b0, etapes = etapes, usa_dup = usa_dup, usa_min = usa_min,
+             regla_dup = list(n_train = sum(!is.na(dup_oof)), n_grups = sum(table(clau_tr) > 1),
+                              n_test = sum(!is.na(dup_test)), mae = mean(abs(dup_oof - y), na.rm = TRUE)),
              oof_final = p_final_oof, rmse_oof_final = rmse(y, p_final_oof), pred_test = p_test,
              diagnostic_trams = diag),
         file.path(DIR_RES, "ensemble.rds"))

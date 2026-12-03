@@ -16,6 +16,8 @@
 #       el prediu un model que no l'ha vist. És la nostra millor estimació de
 #       l'RMSE i el que fem servir per combinar models a 07_ensemble.R.
 #    4. Model final amb tot el train -> prediccions del test per a Kaggle.
+#  Totes les particions són per grups: els viatges idèntics de train van sempre
+#  al mateix costat (vegeu 01, secció 10), perquè la validació sigui independent.
 #  L'RMSE el calculem sempre a mà i en euros, encara que el model treballi amb
 #  log(y) o sqrt(y), perquè és la mètrica de la competició.
 # ==============================================================================

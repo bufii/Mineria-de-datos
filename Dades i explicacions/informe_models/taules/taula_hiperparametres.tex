@@ -2,15 +2,17 @@
 \toprule
 Model & Escala del target & Hiperparàmetres finals
 \\ \midrule
-KNN ponderat & $y$ & p = 90 variables, pesos $\rho^{2}$, $k$ = 5, nucli $1/d$ \\
-CART (rpart) & $\log y$ & cp = 3.2e-04, minbucket = 3 \\
+KNN ponderat & $y$ & p = 130 variables, pesos $\rho^{2}$, $k$ = 7, nucli $1/d$ \\
+CART (rpart) & $y$ & cp = 1.0e-04, minbucket = 20 \\
 Random Forest & $y$ & mtry = 33, min.node.size = 5, 1000 arbres \\
 Bagging & $y$ & mtry = 100, min.node.size = 1, 500 arbres \\
-XGBoost (y) & $y$ & eta = 0.02, depth = 5, min\_child\_weight = 10, subsample = 1, colsample = 0.7, $\lambda$ = 0.1, 1700 iter. \\
-XGBoost ($\sqrt{y}$) & $\sqrt{y}$ & eta = 0.02, depth = 5, min\_child\_weight = 10, subsample = 1, colsample = 0.7, $\lambda$ = 0.1, 1700 iter. \\
-XGBoost ($\log y$) & $\log y$ & eta = 0.02, depth = 5, min\_child\_weight = 10, subsample = 1, colsample = 0.7, $\lambda$ = 0.1, 1500 iter. \\
-XGBoost (gamma) & $y$ (obj. gamma) & eta = 0.02, depth = 5, min\_child\_weight = 10, subsample = 1, colsample = 0.7, $\lambda$ = 0.1, 3100 iter. \\
-XGBoost (despesa/nit) & $y$/nit (pes nits$^2$) & eta = 0.02, depth = 3, min\_child\_weight = 1500, subsample = 0.8, colsample = 0.5, $\lambda$ = 0.1, 5500 iter. \\
-GBM & $\sqrt{y}$ & depth = 7, n.minobsinnode = 5, shrinkage = 0.02, 4400 arbres \\
+XGBoost (y) & $y$ & eta = 0.02, depth = 4, min\_child\_weight = 10, subsample = 0.8, colsample = 0.9, $\lambda$ = 0.1, 1900 iter. \\
+XGBoost ($\sqrt{y}$) & $\sqrt{y}$ & eta = 0.02, depth = 4, min\_child\_weight = 10, subsample = 0.8, colsample = 0.9, $\lambda$ = 0.1, 1900 iter. \\
+XGBoost ($\log y$) & $\log y$ & eta = 0.02, depth = 4, min\_child\_weight = 10, subsample = 0.8, colsample = 0.9, $\lambda$ = 0.1, 2700 iter. \\
+XGBoost (gamma) & $y$ (obj. gamma) & eta = 0.02, depth = 4, min\_child\_weight = 10, subsample = 0.8, colsample = 0.9, $\lambda$ = 0.1, 1800 iter. \\
+XGBoost (despesa/nit) & $y$/nit (pes nits$^2$) & eta = 0.02, depth = 3, min\_child\_weight = 4000, subsample = 0.8, colsample = 0.5, $\lambda$ = 0.1, 6800 iter. \\
+GBM & $\sqrt{y}$ & depth = 7, n.minobsinnode = 10, shrinkage = 0.02, 2800 arbres \\
+GBM (y) & $y$ & depth = 7, n.minobsinnode = 10, shrinkage = 0.02, 1600 arbres \\
+GBM ($\log y$) & $\log y$ & depth = 7, n.minobsinnode = 10, shrinkage = 0.02, 3200 arbres \\
 \bottomrule
 \end{tabular}

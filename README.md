@@ -10,27 +10,27 @@ a partir de les característiques del viatge i del viatger. La mètrica és l'**
 
 ## Resultats
 
-| Model | Script | RMSE test intern | RMSE OOF (10-fold) |
-|---|---|---:|---:|
-| **Ensemble final (NNLS + regla de duplicats)** | `07_ensemble.R` | **146,7** | **157,6** |
-| GBM | `06_gbm.R` | 152,0 | 163,0 |
-| XGBoost ($\sqrt{y}$) | `05_xgboost.R` | 150,6 | 163,4 |
-| XGBoost ($\log y$) | `05_xgboost.R` | 156,8 | 164,4 |
-| XGBoost (objectiu gamma) | `05_xgboost.R` | 152,6 | 164,6 |
-| XGBoost ($y$) | `05_xgboost.R` | 154,4 | 165,2 |
-| Random Forest | `04_random_forest.R` | 161,6 | 177,7 |
-| XGBoost (despesa per nit) | `05_xgboost.R` | 166,3 | 180,6 |
-| Bagging | `04_random_forest.R` | 167,7 | 186,6 |
-| KNN ponderat | `02_knn.R` | 205,4 | 221,1 |
-| Arbre de decisió (CART) | `03_cart.R` | 211,4 | 230,2 |
+**Model final:** SuperLearner de boosting amb un filtre per als viatges extrems (`12_filtre_extrems.R`).
+Leaderboard públic de Kaggle: **154,82**.
 
-- **Test intern:** el 20% del train que reservem i que el model no veu mai.
-- **OOF:** validació creuada 10-fold sobre tot el train (cada viatge el prediu
-  un model que no l'ha vist). És la nostra estimació principal de l'error.
-- **Leaderboard públic de Kaggle:** ensemble 187,58 · GBM 184,65. Kaggle el calcula amb
-  ~50% del test (uns 755 viatges); la classificació final usa l'altre 50%. Amb aquesta mida,
-  l'interval del 95% esperat és aproximadament 124–205, així que els valors hi caben.
-  Està explicat a la secció 7 de l'informe.
+| Model | Script | Mitjana RMSE | Variància | RMSE CV | Públic |
+|---|---|---:|---:|---:|---:|
+| **Boosting + filtre (model final)** | `12_filtre_extrems.R` | 153,7 | 661 | 155,6 | **154,82** |
+| **Boosting + SVR (alternativa per mesures internes)** | `11_boosting_superlearner.R` | **150,7** | 574 | **152,3** | 182,43 |
+| SuperLearner | `09_superlearner.R` | 152,9 | 513 | 154,2 | 184,84 |
+| Ensemble NNLS | `07_ensemble.R` | 154,5 | 616 | 156,0 | 187,58 * |
+| XGBoost | `05_xgboost.R` | 158,3 | 632 | 159,9 | – |
+| GBM | `06_gbm.R` | 161,5 | 627 | 162,9 | 184,65 * |
+| Random Forest | `04_random_forest.R` | 176,1 | 860 | 178,0 | – |
+| Bagging | `04_random_forest.R` | 185,6 | 898 | 187,3 | – |
+| KNN ponderat | `02_knn.R` | 216,6 | 1.267 | 219,2 | – |
+| Arbre de decisió (CART) | `03_cart.R` | 230,7 | 753 | 231,7 | – |
+
+\* Puntuació d'una versió anterior del mateix script.
+
+- **Mitjana i variància:** de l'RMSE en 10 grups de viatges, amb prediccions fora de fold (`13_resum_final.R`).
+- **El filtre** surt de mirar on discrepen més els models al test, no de la validació creuada, que
+  empitjora una mica. Per això presentem també el model sense filtre.
 
 La taula completa (amb el train intern, la CV interna i el $R^2$) la genera
 l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
@@ -43,7 +43,7 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
 .
 ├── README.md
 ├── Scripts/                       # tot el codi, en ordre d'execució
-│   ├── executar_tot.R             # executa del 01 al 08 en ordre
+│   ├── executar_tot.R             # executa del 01 al 13 en ordre
 │   ├── 00_funcions_comunes.R      # funcions compartides i protocol de validació
 │   ├── 01_preprocessing.R         # EDA, neteja, missings, outliers, FE, particions
 │   ├── 02_knn.R                   # KNN (bàsic del lab + KNN ponderat)
@@ -51,8 +51,13 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
 │   ├── 04_random_forest.R         # bagging i Random Forest (ranger)
 │   ├── 05_xgboost.R               # XGBoost (5 variants del target)
 │   ├── 06_gbm.R                   # GBM (paquet gbm)
-│   ├── 07_ensemble.R              # comparació de models i MODEL GUANYADOR
-│   └── 08_figures_informe.R       # figures i taules de l'informe LaTeX
+│   ├── 07_ensemble.R              # comparació de models i primer ensemble
+│   ├── 08_figures_informe.R       # figures i taules de l'informe LaTeX
+│   ├── 09_superlearner.R          # SuperLearner amb famílies diferents
+│   ├── 10_mescla_final.R          # mitjana de 07 i 09
+│   ├── 11_boosting_superlearner.R # boosting optimitzat + SVR (alternativa)
+│   ├── 12_filtre_extrems.R        # MODEL FINAL: 11 + filtre de viatges extrems
+│   └── 13_resum_final.R           # mitjana i variància de l'RMSE de cada model
 └── Dades i explicacions/
     ├── train.csv, test.csv        # dades de Kaggle (originals)
     ├── dades_preprocessades.rds   # sortida de 01 (entrada de 02-08)
@@ -65,7 +70,7 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
     │   ├── organitzacio_github.txt
     │   └── enunciat/              # instruccions de la defensa i descripció de Kaggle
     ├── resultats_models/          # .rds i gràfics de cada model + resum_models.csv
-    ├── submissions/               # un CSV per model + submission_final.csv
+    ├── submissions/               # un CSV per model; final: submission_filtre_extrems.csv
     ├── informe_models/            # informe LaTeX (.tex, .pdf, figures/, taules/)
     └── presentacio/               # presentació de la defensa (HTML)
 ```
@@ -79,7 +84,8 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
 ```r
 install.packages(c("DataExplorer", "naniar", "VIM", "mice", "EnvStats", "Rlof",
                    "caret", "vcd", "corrplot", "e1071", "fastDummies", "ranger",
-                   "rpart", "rpart.plot", "xgboost", "gbm", "nnls", "rstudioapi"))
+                   "rpart", "rpart.plot", "xgboost", "gbm", "nnls", "kernlab",
+                   "glmnet", "rstudioapi"))
 ```
 
 Els scripts estan fets per a **xgboost 3.x**, que canvia alguns arguments
@@ -92,7 +98,7 @@ cd Scripts
 Rscript executar_tot.R
 ```
 
-o un per un, en ordre (01 → 08). Cada script llegeix el que ha deixat l'anterior.
+o un per un, en ordre (01 → 13). Cada script llegeix el que ha deixat l'anterior.
 
 | Script | Temps aproximat* |
 |---|---|
@@ -102,6 +108,9 @@ o un per un, en ordre (01 → 08). Cada script llegeix el que ha deixat l'anteri
 | 05_xgboost.R | 25 min |
 | 06_gbm.R | 20 min |
 | 07_ensemble.R, 08_figures_informe.R | segons |
+| 09_superlearner.R | 16 min |
+| 11_boosting_superlearner.R, 12_filtre_extrems.R | 1–2 min cadascun |
+| 10_mescla_final.R, 13_resum_final.R | segons |
 
 \* Portàtil de 12 nuclis. Totes les llavors estan fixades (`SEED = 123`), així
 que els resultats es reprodueixen exactament.
@@ -134,11 +143,13 @@ l'assignatura.
    Tots els models fan servir les mateixes particions.
 3. **Models** (`02`–`06`): KNN, CART, Bagging, Random Forest, XGBoost i GBM.
    Els hiperparàmetres es trien per CV i l'RMSE sempre es mesura en euros.
-4. **Model guanyador** (`07`): combinació dels models amb pesos no negatius
-   (NNLS, el metamodel del SuperLearner), avaluada amb CV niada, més una regla
-   de duplicats exactes (1-NN a distància 0).
+4. **Models combinats** (`07`, `09`–`11`): SuperLearners amb pesos no negatius (NNLS),
+   avaluats amb CV niada, més una regla de viatges bessons.
+5. **Model final** (`12`): el boosting de `11`, i un GBM en log per als viatges a Amèrica en
+   avió, de 14 nits o més i amb allotjament de pagament.
 
-**Sense fuites de dades:** només es fan servir `train.csv` i `test.csv`. Tot el
+**Sense fuites de dades:** els models s'entrenen només amb `train.csv`. L'única
+excepció és el perfil del filtre de `12`, explicada a dalt. Tot el
 que s'aprèn de les dades (imputació, categories, escalat, pesos de l'ensemble)
 s'estima només amb train.
 

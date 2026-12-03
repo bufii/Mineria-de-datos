@@ -29,15 +29,20 @@ D <- carregar_dades(); y <- D$y
 E <- readRDS(file.path(DIR_RES, "ensemble.rds"))
 noms_models <- c("knn", "cart", "random_forest", "bagging", "xgb_brut", "xgb_arrel",
                  "xgb_log", "xgb_gamma", "xgb_taxa", "gbm")
+# GBM en les altres escales del target (06, secció 5), si existeixen
+noms_models <- c(noms_models, intersect(c("gbm_brut", "gbm_arrel", "gbm_log"),
+                                        sub("[.]rds$", "", list.files(DIR_RES, pattern = "[.]rds$"))))
 M <- setNames(lapply(noms_models, function(m) readRDS(file.path(DIR_RES, paste0(m, ".rds")))), noms_models)
 
 # Noms "bonics" per a taules i gràfics
 etiqueta <- c(knn = "KNN ponderat", cart = "CART (rpart)", random_forest = "Random Forest",
               bagging = "Bagging", xgb_brut = "XGBoost (y)", xgb_arrel = "XGBoost (arrel y)",
               xgb_log = "XGBoost (log y)", xgb_gamma = "XGBoost (gamma)",
-              xgb_taxa = "XGBoost (despesa/nit)", gbm = "GBM", ensemble = "Ensemble final")
+              xgb_taxa = "XGBoost (despesa/nit)", gbm = "GBM", gbm_brut = "GBM (y)",
+              gbm_arrel = "GBM (arrel y)", gbm_log = "GBM (log y)", ensemble = "Ensemble final")
 etiqueta_tex <- etiqueta
-etiqueta_tex[c("xgb_arrel", "xgb_log")] <- c("XGBoost ($\\sqrt{y}$)", "XGBoost ($\\log y$)")
+etiqueta_tex[c("xgb_arrel", "xgb_log", "gbm_arrel", "gbm_log")] <-
+  c("XGBoost ($\\sqrt{y}$)", "XGBoost ($\\log y$)", "GBM ($\\sqrt{y}$)", "GBM ($\\log y$)")
 
 # Puntuacions del leaderboard públic de Kaggle (les que ens ha donat la plataforma)
 LB <- c(ensemble = 187.58204, gbm = 184.64812)
@@ -150,7 +155,7 @@ hp <- function(m) {
                   ifelse(p$nucli == "invdist", "$1/d$", "uniforme")),
     cart = sprintf("cp = %.1e, minbucket = %d", p$cp, p$minbucket),
     random_forest = , bagging = sprintf("mtry = %d, min.node.size = %d, %d arbres", p$mtry, p$min.node.size, p$num.trees),
-    gbm = sprintf("depth = %d, n.minobsinnode = %d, shrinkage = %g, %d arbres", p$interaction.depth,
+    gbm = , gbm_brut = , gbm_arrel = , gbm_log = sprintf("depth = %d, n.minobsinnode = %d, shrinkage = %g, %d arbres", p$interaction.depth,
                   p$n.minobsinnode, p$shrinkage, p$n.trees),
     sprintf("eta = %g, depth = %d, min\\_child\\_weight = %g, subsample = %g, colsample = %g, $\\lambda$ = %g, %d iter.",
             p$eta, p$max_depth, p$min_child_weight, p$subsample, p$colsample_bytree, p$lambda, p$nrounds))
@@ -235,6 +240,14 @@ writeLines(c(macro("ICbaix", soroll$ic95[1]), macro("ICalt", soroll$ic95[2]), ma
              macro("RMSEcars", rmse(y[y > 1000], E$oof_final[y > 1000])),
              # Mida de cada meitat del test i error únic que bastaria per passar de la CV al leaderboard
              sprintf("\\newcommand{\\NLB}{%s}", format(N_LB, big.mark = ".")),
+             # Particions per grups i regla de duplicats
+             sprintf("\\newcommand{\\NTrainIntern}{%s}", format(length(D$it), big.mark = ".")),
+             sprintf("\\newcommand{\\NTestIntern}{%s}", format(length(D$ho), big.mark = ".")),
+             sprintf("\\newcommand{\\NBessons}{%d}", E$regla_dup$n_train),
+             sprintf("\\newcommand{\\NGrupsBessons}{%d}", E$regla_dup$n_grups),
+             sprintf("\\newcommand{\\NTestBessons}{%d}", E$regla_dup$n_test),
+             macro("RegleMAE", E$regla_dup$mae, 2),
+             macro("RMSEmillor", E$etapes$rmse_oof[1]), macro("RMSEcomb", E$etapes$rmse_oof[2]),
              macro("ErrUnic", sqrt(N_LB * (LB[["ensemble"]]^2 - E$rmse_oof_final^2)), 0)),
            file.path(DIR_TAU, "valors.tex"))
 

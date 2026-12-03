@@ -20,7 +20,8 @@
 #    7.   Outliers univariants i multivariants (apunts 3.3.2-3.4, Preprocessing
 #         II; lab 02_deteccioOutliers.R).
 #    8-9. Enginyeria de variables i codificació (apunts 3.6; fastDummies).
-#    10.  Particions per a la validació (Tema 3, apunts 2.2).
+#    10.  Particions per a la validació (Tema 3, apunts 2.2), amb els viatges
+#         idèntics sempre al mateix costat de la partició.
 #
 #  Una idea que hem tingut present tot el temps: res de fuites de dades.
 #    * Només fem servir train.csv i test.csv, els fitxers de la competició.
@@ -56,7 +57,7 @@ rm(list.of.packages, new.packages)
 
 SEED   <- 123
 TARGET <- "GASTOFI_TOTAL"
-N_MIN_NIVELL <- 30   # mínim d'observacions (a train) perquè una modalitat no s'agrupi
+N_MIN_NIVELL <- 10   # mínim d'observacions (a train) perquè una modalitat no s'agrupi (vegeu 8.3)
 
 ## 0.2 Rutes (funciona amb Rscript, amb RStudio o amb setwd() a "Scripts") -----
 obtenir_dir_script <- function() {
@@ -231,6 +232,13 @@ cat("Files de test duplicades dins test:                ", sum(duplicated(clau[!
 cat("Files de test idèntiques a alguna fila de train:   ", sum(clau[!es_train] %in% clau_tr), "\n")
 mida_grups <- table(clau_tr)[table(clau_tr) > 1]
 cat("Mida dels grups de duplicats a train:\n"); print(table(mida_grups))
+# Identificador de grup: viatges de train amb exactament els mateixos predictors
+# (abans d'imputar, perquè MICE podria donar valors diferents a dues files que
+# eren idèntiques). El fem servir a la secció 10 perquè cada grup vagi sencer a
+# un sol fold.
+grup_dup <- as.integer(factor(clau_tr))
+cat("Files de train que tenen algun bessó:", sum(clau_tr %in% names(mida_grups)),
+    "en", length(mida_grups), "grups\n")
 cat("Tipus de viatge de les files duplicades:\n")
 print(sort(table(train_raw$TIPOVIAJ[clau_tr %in% names(mida_grups)]), decreasing = TRUE))
 # Conclusió: són viatges que la mateixa persona repeteix (p. ex. anar cada cap de
@@ -470,7 +478,7 @@ stopifnot(!anyNA(dades))
 ## 6.5 Validació de la imputació (comparació abans vs després) [Activity #2] ----
 # "Activity #2 - Comparisson before vs after": la distribució dels valors imputats
 # s'ha d'assemblar a la dels observats (densitats com al lab de kNN-Imputation).
-par(mfrow = c(1, 2))
+# par(mfrow = c(1, 2))
 obs <- !as.logical(dades$GRADO_SATISF_NA) & es_train
 plot(density(dades$GRADO_SATISF[obs], bw = 0.5), lwd = 2, main = "GRADO_SATISF (train)",
      xlab = "Observat (negre) vs imputat (vermell)")
@@ -602,6 +610,10 @@ stopifnot(!anyNA(dades[, c("NIVELEST_ORD", "URBA_ORD", "INGR_HOG_ORD", "TAMAMU_O
 # agrupar categorías minoritarias". Una categoria amb 5 viatges no s'aprèn bé i, a
 # més, pot no sortir en algun fold de la CV. Els llindars es calculen NOMÉS amb
 # train (n < N_MIN_NIVELL); qualsevol modalitat de test no vista també va a "Altres".
+# El llindar és un hiperparàmetre: el vam triar comparant 30, 20, 10 i 5 amb la CV
+# per grups. Amb 30, "Crucero" (21 viatges i 2.215 EUR de mitjana) acabava a
+# "Altres" amb el multipropietat (211 EUR) i l'error en creuers es disparava; amb
+# 10 es manté com a modalitat pròpia i l'RMSE baixa d'1 a 2 euros a cada repetició.
 # Ordinals amb agrupació semàntica (per no trencar l'ordre):
 dades$NESTR_PPAL[dades$NESTR_PPAL %in% c("1 estrella", "2 estrellas")] <- "1-2 estrellas"
 dades$ANT_PAQ[dades$ANT_PAQ %in% c("En el mismo día", "de 2 a 7 días", "de 8 a 15 días",
@@ -724,15 +736,33 @@ titol("10. PARTICIONS DE VALIDACIÓ")
 # (b) 10-fold CV (apunts, mètode 2.2; "valors habituals són 5 o 10") sobre el
 #     train intern, per triar hiperparàmetres, i sobre tot el train, per a les
 #     prediccions fora de fold. Es guarden en el format 'index' de caret.
+# (c) Els viatges idèntics (secció 4) van sempre junts. Si un viatge és a
+#     validació i el seu bessó a entrenament, el model ja l'ha vist i l'error de
+#     validació surt massa optimista, sobretot per als models que memoritzen
+#     (KNN amb pesos 1/d, arbres molt profunds). Els Tips de boosting ho diuen
+#     clar: cal "un conjunto de validación independiente del de entrenamiento".
+#     Per això el hold-out es fa per grups (estratificat pel target mitjà del
+#     grup) i els folds amb caret::groupKFold (k-fold on cada grup va sencer a
+#     un sol fold). A test, els viatges idèntics a train els resol la regla de
+#     duplicats de 07; per a la resta, aquesta validació és la que s'hi assembla.
+grup_y <- tapply(y, grup_dup, mean)                   # target mitjà de cada grup
 set.seed(SEED)
-idx_train_intern <- caret::createDataPartition(y, p = 0.8, list = FALSE)[, 1]
+grups_intern <- as.integer(names(grup_y))[caret::createDataPartition(as.vector(grup_y), p = 0.8, list = FALSE)[, 1]]
+idx_train_intern <- which(grup_dup %in% grups_intern)
 set.seed(SEED)
-folds_intern <- caret::createFolds(y[idx_train_intern], k = 10, returnTrain = TRUE)
+folds_intern <- caret::groupKFold(grup_dup[idx_train_intern], k = 10)
 set.seed(SEED)
-folds_complet <- caret::createFolds(y, k = 10, returnTrain = TRUE)
+folds_complet <- caret::groupKFold(grup_dup, k = 10)
+# Comprovació: cap grup queda partit entre entrenament i validació
+creua <- function(grups, folds) sum(sapply(folds, function(tr)
+  length(intersect(grups[tr], grups[-tr]))))
+stopifnot(!length(intersect(grup_dup[idx_train_intern], grup_dup[-idx_train_intern])),
+          creua(grup_dup[idx_train_intern], folds_intern) == 0, creua(grup_dup, folds_complet) == 0)
 cat("Train intern:", length(idx_train_intern), " | Test intern:", length(y) - length(idx_train_intern), "\n")
 cat("Mitjana target train intern vs test intern:",
     round(mean(y[idx_train_intern]), 1), "vs", round(mean(y[-idx_train_intern]), 1), "\n")
+anotar(paste0("Particions per grups: els ", sum(table(grup_dup) > 1), " grups de viatges idèntics van sencers ",
+              "a un sol costat (hold-out 80/20 i 10 folds amb groupKFold), perquè la validació sigui independent."))
 
 
 # 11. METADADES I DESAR ========================================================
@@ -772,7 +802,7 @@ dades_preprocessades <- list(
   train_num = train_num, test_num = test_num,       # versió numèrica one-hot (KNN, XGBoost)
   y = y, y_log = log(y), id_train = train_raw$ID, id_test = id_test,
   particions = list(idx_train_intern = idx_train_intern, folds_intern = folds_intern,
-                    folds_complet = folds_complet, seed = SEED),
+                    folds_complet = folds_complet, grup_dup = grup_dup, seed = SEED),
   outliers_train = outliers_train,
   vars = list(factors = vars_fac, numeriques = vars_num, derivades = derivades,
               eliminades = c("ID (identificador)", vars_eliminar), one_hot_eliminades = treure),

@@ -50,6 +50,12 @@ VARIANTS <- list(brut  = list(transf = "brut",  objective = "reg:squarederror", 
                  gamma = list(transf = "brut",  objective = "reg:gamma",        taxa = FALSE),
                  taxa  = list(transf = "brut",  objective = "reg:squarederror", taxa = TRUE))
 nits <- function(Xm) Xm[, "NPERNOC"]
+# La variant taxa multiplica la despesa per nit per les nits, i això és lineal
+# en les nits: fora del rang de train (màxim NITS_MAX) extrapolaria sense control
+# (al test hi ha viatges de 110 i 174 nits). Seguint la idea d'estimació robusta
+# dels outliers (apunts 3.4), al predir limitem les nits al rang observat a train.
+NITS_MAX <- max(nits(X))
+cat("Nits màximes a train:", NITS_MAX, "| viatges de test per sobre:", sum(nits(Xtest) > NITS_MAX), "\n")
 
 ajusta_xgb <- function(Xtr, ytr, params, variant, nrounds, seed = SEED) {
   v <- VARIANTS[[variant]]; set.seed(seed)
@@ -62,7 +68,7 @@ prediu_xgb <- function(m, Xnou, variant, dn = xgb.DMatrix(Xnou), iter = NULL) {
   v <- VARIANTS[[variant]]
   p <- if (is.null(iter)) predict(m, dn) else predict(m, dn, iterationrange = c(1, iter))
   # La despesa per nit no pot ser negativa (regla de consistència del domini).
-  if (v$taxa) pmax(p, 0) * nits(Xnou) else TRANSF[[v$transf]]$inv(p)
+  if (v$taxa) pmax(p, 0) * pmin(nits(Xnou), NITS_MAX) else TRANSF[[v$transf]]$inv(p)
 }
 
 # CV en euros avaluant moltes iteracions amb un sol ajust per fold. Amb
