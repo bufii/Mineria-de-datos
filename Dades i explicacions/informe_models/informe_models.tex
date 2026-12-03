@@ -600,7 +600,8 @@ desenes d'euros, com ha passat amb el filtre, i la meitat privada pot ordenar el
 
 %===============================================================================
 \section{Té sentit predir el consum turístic viatge a viatge?}
-Com a exercici de modelització, sí. Com a eina per predir un viatge concret, té poc sentit:
+Com a exercici de modelització, sí. Però a la pràctica aquests models no es fan per predir la despesa d'un viatge
+concret, perquè no té sentit:
 \begin{itemize}
   \item \textbf{La despesa varia massa.} La desviació típica és el \CVdespesa\% de la mitjana.
   \item \textbf{Depèn de coses que no observem:} preus del moment, ofertes, gustos, compres o imprevistos. Dos
@@ -608,8 +609,9 @@ Com a exercici de modelització, sí. Com a eina per predir un viatge concret, t
   \item \textbf{Pocs viatges manen.} L'1\% més car acumula el \PctErrTop\% de l'error quadràtic del model \texttt{11}.
   \item \textbf{Només tenim un agost.} El model no ha vist altres mesos ni anys, i els preus i els hàbits canvien.
 \end{itemize}
-Té més sentit fer-lo servir per a grups de viatges (per destí o perfil), on els errors es compensen, o per
-entendre quins factors encareixen un viatge.
+Un error de centenars d'euros en un viatge fa que la predicció no serveixi per decidir res sobre aquell viatge. El que
+sí que té sentit és estimar totals i mitjanes per grups (per destí o perfil), on els errors es compensen, i estudiar
+quins factors encareixen un viatge.
 
 %===============================================================================
 \section{Conclusions}
