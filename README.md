@@ -8,6 +8,19 @@ a partir de les característiques del viatge i del viatger. La mètrica és l'**
 
 ---
 
+## ⭐ El més important (per als professors)
+
+| Què | On |
+|---|---|
+| 🏆 **Model final** | [`Scripts/12_filtre_extrems.R`](Scripts/12_filtre_extrems.R) (aplica el filtre sobre el boosting de [`11_boosting_superlearner.R`](Scripts/11_boosting_superlearner.R)) |
+| 📤 **Submission final** | [`submissions/submission_filtre_extrems.csv`](Dades%20i%20explicacions/submissions/submission_filtre_extrems.csv) · públic **154,82** |
+| 🎤 **Presentació de la defensa** | [`presentacio/presentacio_defensa.html`](Dades%20i%20explicacions/presentacio/presentacio_defensa.html) (s'obre amb el navegador; tecla **G** = guió, **I** = índex) |
+| 📄 **Informe complet** | [`informe_models/informe_models.pdf`](Dades%20i%20explicacions/informe_models/informe_models.pdf) |
+| 📊 **Taula de tots els models** | [`resultats_models/resum_models.csv`](Dades%20i%20explicacions/resultats_models/resum_models.csv) |
+| ▶️ **Executar-ho tot** | `cd Scripts && Rscript executar_tot.R` (scripts 01 → 13, en ordre) |
+
+---
+
 ## Resultats
 
 **Model final:** SuperLearner de boosting amb un filtre per als viatges extrems (`12_filtre_extrems.R`).
@@ -30,8 +43,8 @@ Leaderboard públic de Kaggle: **154,82**.
 
 - **Mitjana i variància:** de l'RMSE en 10 grups de viatges, amb prediccions fora de fold (`13_resum_final.R`).
 - **El filtre** té un factor real: els 19 viatges de train amb aquest perfil són tots outliers (|z| > 3), i al
-  conjunt només ho és el 2%. La idea va sortir de mirar on discrepen més els models al test, i la CV empitjora una
-  mica. Per això presentem també el model sense filtre.
+  conjunt només ho és el 2%. La idea va sortir de mirar els viatges del test on els models discrepen més. La CV
+  empitjora una mica, i per això presentem també el model sense filtre (el que triaríem per a viatges nous).
 
 La taula completa (amb el train intern, la CV interna i el $R^2$) la genera
 l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
@@ -64,16 +77,17 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
     ├── dades_preprocessades.rds   # sortida de 01 (entrada de 02-08)
     ├── train_preprocessat.csv, test_preprocessat.csv
     ├── metadata_preprocessat.csv  # metadades de la base de dades final
-    ├── informe_preprocessing.pdf  # gràfics del preprocessament
+    ├── informe_preprocessing.pdf  # gràfics del preprocessament (EDA, missings, outliers)
     ├── explicacions/              # documents per entendre el projecte
     │   ├── teoria_models.pdf      # teoria dels models, paràmetres i folds
     │   ├── millores_possibles.pdf # millores provades i com fer-les
-    │   ├── organitzacio_github.txt
     │   └── enunciat/              # instruccions de la defensa i descripció de Kaggle
-    ├── resultats_models/          # .rds i gràfics de cada model + resum_models.csv
-    ├── submissions/               # un CSV per model; final: submission_filtre_extrems.csv
-    ├── informe_models/            # informe LaTeX (.tex, .pdf, figures/, taules/)
-    └── presentacio/               # presentació de la defensa (HTML)
+    ├── resultats_models/          # .rds i *_grafics.pdf de cada model + resum_models.csv
+    ├── submissions/               # sub_<model>.csv: un per model base
+    │                              # submission_<model>.csv: models combinats
+    │                              # ⭐ FINAL: submission_filtre_extrems.csv
+    ├── informe_models/            # ⭐ informe LaTeX (.tex, .pdf, figures/, taules/)
+    └── presentacio/               # ⭐ presentacio_defensa.html
 ```
 
 ---
@@ -117,8 +131,9 @@ o un per un, en ordre (01 → 13). Cada script llegeix el que ha deixat l'anteri
 que els resultats es reprodueixen exactament.
 
 **Informe:** després del 08, compilar
-`Dades i explicacions/informe_models/informe_models.tex` amb `pdflatex` (o pujar
-la carpeta `informe_models/` a Overleaf).
+`Dades i explicacions/informe_models/informe_models.tex` amb `pdflatex`. Els gràfics
+de cada model es llegeixen directament de `resultats_models/` (per a Overleaf, cal
+pujar tota la carpeta `Dades i explicacions/`).
 
 ---
 

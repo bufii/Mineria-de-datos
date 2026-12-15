@@ -5,7 +5,8 @@
 #  deixat els scripts 01-07 i prepara el material de l'informe
 #  ("Dades i explicacions/informe_models/"):
 #    - figures/ : gràfics nous (comparació de models, pesos de l'ensemble,
-#                 soroll del leaderboard...) + còpia dels PDF de cada model.
+#                 soroll del leaderboard...). Els PDF de cada model no es
+#                 copien: l'informe els llegeix de resultats_models/.
 #    - taules/  : taules en format LaTeX (booktabs) amb els números reals, així
 #                 l'informe sempre quadra amb l'última execució dels scripts.
 #  Ordre: executar-lo després de 07_ensemble.R.
@@ -252,10 +253,5 @@ writeLines(c(macro("ICbaix", soroll$ic95[1]), macro("ICalt", soroll$ic95[2]), ma
            file.path(DIR_TAU, "valors.tex"))
 
 
-# 5. CÒPIA DELS GRÀFICS DE CADA SCRIPT =========================================
-invisible(file.copy(file.path(DIR_RES, c("knn_grafics.pdf", "cart_grafics.pdf", "random_forest_grafics.pdf",
-                               "xgboost_grafics.pdf", "gbm_grafics.pdf", "ensemble_grafics.pdf")),
-          DIR_FIG, overwrite = TRUE))
-invisible(file.copy(file.path(DIR_DADES, "informe_preprocessing.pdf"), DIR_FIG, overwrite = TRUE))
 cat("Figures i taules de l'informe desades a:", DIR_INF, "\n")
 print(round(unlist(soroll), 3))

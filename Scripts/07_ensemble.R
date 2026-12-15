@@ -172,7 +172,7 @@ if (usa_min) p_test <- regla_min(p_test)
 stopifnot(length(p_test) == nrow(te0), !anyNA(p_test))
 cat("Resum de les prediccions de test:\n"); print(summary(p_test))
 cat("Resum del target de train:\n"); print(summary(y))
-escriure_submission(te0$ID, p_test, "submission_final.csv")
+escriure_submission(te0$ID, p_test, "submission_ensemble.csv")
 saveRDS(list(resum_models = resum, combinacions = tc, metode = metode, pesos = setNames(comb_final$w, colnames(O)),
              intercept = comb_final$b0, etapes = etapes, usa_dup = usa_dup, usa_min = usa_min,
              regla_dup = list(n_train = sum(!is.na(dup_oof)), n_grups = sum(table(clau_tr) > 1),

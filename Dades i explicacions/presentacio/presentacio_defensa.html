@@ -1,4 +1,4 @@
-<title>Defensa GASTOFI_TOTAL</title>
+<title>Defensa GASTOFI_TOTAL · Grup 5</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -220,6 +220,66 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
 .idx button span{color:var(--muted);min-width:24px}
 .idx .keys{margin-top:18px;font-size:12.5px;color:var(--muted);line-height:1.7}
 
+
+/* ---------- taula de models (§5) ---------- */
+.tbm{display:grid;grid-template-columns:132px 228px 1fr 86px 86px 86px 104px 90px 92px 74px;font:500 15.5px var(--f-mono);color:var(--ink-2);border-top:1px solid var(--line)}
+.tbm > span{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.tbm .h{font:500 11.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:normal;line-height:1.25;align-self:end}
+.tbm .n{text-align:right;color:var(--ink)}
+.tbm .pas{color:var(--muted);font-size:12.5px;letter-spacing:.04em}
+.tbm .nm{color:var(--ink);font-weight:600}
+.tbm .es{font-size:13.5px;color:var(--ink-2)}
+.tbm .dim{color:var(--muted)}
+.tbm .rw{cursor:default}
+.tbm .hl{background:var(--accent-soft)}
+.tbm .win{color:var(--accent);font-weight:600}
+.tbm .cvb{position:relative}
+.tbm .cvb i{position:absolute;left:8px;bottom:3px;height:3px;background:var(--accent);opacity:.55;border-radius:2px}
+/* paràmetres i validació */
+.cmp.prm{grid-template-columns:1.3fr 1fr 1fr .8fr;font-size:15px;row-gap:8px}
+.cmp.prm .n{font-size:17px}
+.cmp.val{grid-template-columns:1.9fr 1fr 1fr;font-size:16px;row-gap:0}
+.cmp.val > span{padding:11px 0;border-bottom:1px solid var(--line)}
+.cmp.val .h{padding-top:0}
+.cmp.val .n{font-size:20px}
+.cmp.val .h.n{font-size:12.5px}
+.cmp.prm .h.n{font-size:12.5px}
+.cmp.val .kg{color:var(--ink);font-weight:600}
+.cmp.val .w.kg{color:var(--accent)}
+.card.stp{padding:16px 20px}
+.card.stp p{font-size:17.5px}
+/* ponent a la barra */
+.who{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--ink-2);white-space:nowrap}
+.who i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+.who.p2 i{background:var(--ink)}
+.who .nx{color:var(--warn)}
+/* guió */
+.notes{position:fixed;left:16px;bottom:calc(66px + env(safe-area-inset-bottom, 0px));width:min(620px, calc(100% - 32px));max-height:46vh;overflow:auto;z-index:12;
+  background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px 18px;box-shadow:0 12px 32px rgb(0 0 0 / .18)}
+.notes .nh{display:flex;justify-content:space-between;gap:10px;align-items:center;font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.notes p{font-size:16px;line-height:1.55;color:var(--ink)}
+.notes .hand{margin-top:10px;font:500 13px var(--f-mono);color:var(--warn)}
+.idx .chk{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.idx .chk li{display:grid;grid-template-columns:18px 1fr;gap:6px;font-size:12.5px;line-height:1.45;padding:0}
+.idx .chk li::before{display:none}
+.idx .chk .ok{color:#16a34a} .idx .chk .ko{color:var(--warn)}
+.idx button .sp{margin-left:auto;color:var(--muted);min-width:0;font-size:12px}
+#guio-print{display:none}
+@media print{
+  html.pg-notes body > *:not(#guio-print){display:none !important}
+  html.pg-notes #guio-print{display:block;font-family:var(--f-disp);color:#000}
+  html.pg-notes body{overflow:visible;background:#fff}
+  #guio-print h1{font-size:22px;margin:0 0 4px} #guio-print .meta{font:12px var(--f-mono);color:#444;margin-bottom:14px}
+  #guio-print section{break-inside:avoid;border-top:1px solid #bbb;padding:8px 0}
+  #guio-print h3{font-size:14px;margin:0 0 4px} #guio-print p{font-size:13px;line-height:1.45;color:#000}
+}
+
+
+.tbm.s{grid-template-columns:260px 130px 130px 120px 1fr 120px 100px;font-size:17px}
+.tbm.s > span{padding:8px 10px}
+.tbm .bb{display:flex;align-items:center}
+.tbm .bb i{display:block;height:12px;background:var(--ink-2);opacity:.35;border-radius:2px}
+.tbm .bb i.w{background:var(--accent);opacity:1}
 @media (prefers-reduced-motion: reduce){
   .slide,.stage .slide.on{transition:opacity .2s linear;transform:none !important}
   .slide.on .r,.slide.on .decor .draw,.slide.on .decor .nd,.slide.on .decor .hatch,.slide.on .ln,.slide.on .bar,
@@ -231,7 +291,7 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
 <div class="deck" id="deck"><div class="frame" id="frame"><div class="stage" id="stage">
 
 <!-- ============ PORTADA ============ -->
-<section class="slide on" id="s1" data-t="15" data-sec="Portada" data-title="Portada">
+<section class="slide on" id="s1" data-p="1" data-t="15" data-sec="Portada" data-title="Portada">
   <svg class="decor" data-decor="hero" aria-hidden="true"></svg>
   <header class="hd r"><span class="eb">MEMD · Competició Kaggle · Regressió</span><span class="pg"></span></header>
   <div class="col" style="gap:22px;margin-top:40px;max-width:960px">
@@ -254,18 +314,18 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
 </section>
 
 <!-- ============ S1 NEGOCI ============ -->
-<section class="slide" id="s2" data-t="45" data-sec="Secció 1" data-title="Entendre el negoci">
+<section class="slide" id="s2" data-p="1" data-t="40" data-sec="Secció 1" data-title="Entendre el negoci">
   <svg class="decor" data-decor="rings" aria-hidden="true"></svg>
   <header class="hd r"><span class="eb">§1 · Entendre el negoci</span><span class="pg"></span></header>
-  <h2 class="r">Predir quant gasta un viatge i entendre per què.</h2>
+  <h2 class="r">Predir quant gasta un viatge.</h2>
   <div class="g-45">
-    <div class="col" style="gap:20px">
-      <p class="r">La despesa depèn de moltes coses alhora: durada, destí, motiu, allotjament, transport i perfil del viatger. Cada fila és un viatge de l'agost de 2025, amb 92 variables.</p>
-      <div class="card key r"><div class="lbl">Objectiu principal</div><p><b>Predir GASTOFI_TOTAL</b> amb el menor RMSE possible en viatges que el model no ha vist.</p></div>
-      <div class="r"><div class="lbl" style="margin-bottom:8px">Objectius secundaris</div>
-        <ul class="ul"><li>Entendre quins factors expliquen la despesa.</li><li>Un procés reproduïble i sense fuites de dades.</li><li>Comparar els models amb la mateixa validació.</li></ul></div>
-      <div class="r"><div class="lbl" style="margin-bottom:8px">KPIs de control · KPIs de negoci</div>
-        <div class="row" style="gap:8px"><span class="chip on">RMSE (principal)</span><span class="chip">MAE</span><span class="chip">R²</span><span class="chip">MAPE</span><span class="chip">gap train / test</span><span class="chip">% error &lt; 100 €</span><span class="chip">% error relatiu &lt; 25%</span></div></div>
+    <div class="col" style="gap:26px">
+      <p class="lead r">6.034 viatges de l'agost de 2025, amb 92 variables: destí, durada, allotjament, transport i viatger.</p>
+      <div class="card key r"><div class="lbl">Objectiu principal</div><p style="font-size:22px">Predir <b>GASTOFI_TOTAL</b> amb el menor <b>RMSE</b> en viatges nous.</p></div>
+      <div class="r"><div class="lbl" style="margin-bottom:10px">Objectius secundaris</div>
+        <ul class="ul"><li>Entendre què encareix un viatge.</li><li>Comparar tots els models amb la mateixa validació.</li></ul></div>
+      <div class="r"><div class="lbl" style="margin-bottom:10px">KPIs</div>
+        <div class="row" style="gap:8px"><span class="chip on">RMSE (principal)</span><span class="chip">MAE</span><span class="chip">R²</span><span class="chip">gap train / test</span></div></div>
     </div>
     <div class="col r" style="gap:14px">
       <div class="row" style="justify-content:space-between;align-items:center">
@@ -276,7 +336,7 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
       <div class="row" style="gap:40px">
         <div class="stat"><span class="lbl">Mediana</span><span class="v">346 <small>€</small></span></div>
         <div class="stat"><span class="lbl">Mitjana</span><span class="v">509 <small>€</small></span></div>
-        <div class="stat"><span class="lbl">Asimetria</span><span class="v" id="skew-v">3,20</span></div>
+        <div class="stat acc"><span class="lbl">Asimetria</span><span class="v" id="skew-v">3,20</span></div>
       </div>
     </div>
   </div>
@@ -284,7 +344,7 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
 </section>
 
 <!-- ============ S2 METODOLOGIA ============ -->
-<section class="slide" id="s3" data-t="30" data-sec="Secció 2" data-title="Framework metodològic">
+<section class="slide" id="s3" data-p="1" data-t="25" data-sec="Secció 2" data-title="Framework metodològic">
   <svg class="decor" data-decor="hatch-r" aria-hidden="true"></svg>
   <header class="hd r"><span class="eb">§2 · Framework metodològic</span><span class="pg"></span></header>
   <h2 class="r">CRISP-DM, amb un script per a cada fase.</h2>
@@ -298,14 +358,14 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
         <p id="cr-que"></p>
         <div class="row" style="gap:10px;margin-top:6px"><span class="chip" id="cr-script"></span><span class="chip on" id="cr-qui"></span></div>
       </div>
-      <p style="font-size:17px">Metodologia del Tema 1 (apunts, secció 1.8). Els models s'entrenen només amb <code>train.csv</code>.</p>
+      <p style="font-size:19px">Cicle <b>iteratiu</b>: dues voltes, scripts 02–07 i 09–12.</p>
     </div>
   </div>
   <footer class="ft"><span>Defensa · Secció 2</span><span class="grp"></span></footer>
 </section>
 
 <!-- ============ S3a PREPROCESSING: MISSINGS, OUTLIERS, DUPLICATS ============ -->
-<section class="slide" id="s4" data-t="60" data-sec="Secció 3" data-title="Missings, outliers i duplicats">
+<section class="slide" id="s4" data-p="1" data-t="50" data-sec="Secció 3" data-title="Missings, outliers i duplicats">
   <svg class="decor" data-decor="contour-r" aria-hidden="true"></svg>
   <header class="hd r"><span class="eb">§3 · Preprocessing · Missings, outliers, duplicats i AED</span><span class="pg"></span></header>
   <h2 class="r">Mirar abans de tocar: el 91% dels buits no eren dades perdudes.</h2>
@@ -318,28 +378,28 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
       </div>
       <div id="ch-miss"></div>
     </div>
-    <div class="col" style="gap:12px">
-      <div class="card key r"><div class="lbl">Missings</div><p style="font-size:17px">Estructurals: la pregunta no s'aplicava (estrelles si no és hotel, <code>PAQ_*</code> sense paquet) → <b>"No aplica"</b>, sense imputar. La resta: Little <b>p &lt; 10⁻¹⁶</b>, MAR → <b>MICE</b> ajustat només amb train + indicadors de missing.</p></div>
-      <div class="card r"><div class="lbl">Outliers</div><p style="font-size:17px">IQR/Z-score 123 · Mahalanobis 152 · LOF 34 · Rosner 0. Són despeses plausibles (vols llargs, estades llargues): <b>es mantenen</b> i se suavitzen amb log i √y.</p></div>
-      <div class="card r"><div class="lbl">Duplicats</div><p style="font-size:17px"><b>423</b> a train, 422 amb el mateix target: viatges repetits reals. <b>Es mantenen</b>; el test en té 179 d'idèntics.</p></div>
-      <div class="card r"><div class="lbl">AED: el target</div><p style="font-size:17px">Asimetria <b>3,20</b> (−0,09 en log): provem models sobre y, √y i log y.</p></div>
-      <span class="ref r">Apunts 3.3–3.5 · Preprocessing I i II · labs 2-ImputationMethods.R i 02_deteccioOutliers.R</span>
+    <div class="col" style="gap:14px">
+      <div class="card key r"><div class="lbl">Missings</div><p style="font-size:19px"><b>91%</b> estructurals → "No aplica". La resta (MAR) → <b>MICE</b>.</p></div>
+      <div class="card r"><div class="lbl">Outliers</div><p style="font-size:19px"><b>123</b> amb |z| &gt; 3: viatges cars reals → <b>es mantenen</b>.</p></div>
+      <div class="card r"><div class="lbl">Duplicats</div><p style="font-size:19px"><b>423</b> viatges repetits → sempre al <b>mateix fold</b>.</p></div>
+      <div class="card r"><div class="lbl">AED</div><p style="font-size:19px">Asimetria <b>3,2</b> → provem y, √y i log y.</p></div>
+      <span class="ref r">Apunts 3.3–3.5 · labs 2-ImputationMethods.R i 02_deteccioOutliers.R</span>
     </div>
   </div>
   <footer class="ft"><span>Defensa · Secció 3</span><span class="grp"></span></footer>
 </section>
 
 <!-- ============ S3c FEATURE ENGINEERING ============ -->
-<section class="slide" id="s6" data-t="30" data-sec="Secció 3" data-title="Feature engineering">
+<section class="slide" id="s6" data-p="1" data-t="30" data-sec="Secció 3" data-title="Feature engineering">
   <svg class="decor" data-decor="rings-bl" aria-hidden="true"></svg>
   <header class="hd r"><span class="eb">§3 · Feature engineering · Base preprocessada</span><span class="pg"></span></header>
   <h2 class="r">100 predictors nets, en dues versions.</h2>
   <div class="g2">
-    <div class="col" style="gap:14px">
-      <div class="card r"><div class="lbl">Eliminades (filtres)</div><p><code>MES</code>, <code>ANYO</code> constants · <code>GASTO_PAQ</code>, <code>PAISNACIO</code>, <code>DESTESP</code> funció exacta d'una altra · <code>MIEMV_15MAS</code> combinació lineal.</p></div>
-      <div class="card r"><div class="lbl">Creades (extracció)</div><div class="row" style="gap:7px" id="fe-chips"></div></div>
-      <div class="card r"><div class="lbl">Recodificació i transformació</div><p>Categories amb menys de 10 casos a train → "Altres". <code>log(NPERNOC)</code> per l'asimetria. L'estandardització es fa dins de la CV.</p></div>
-      <span class="ref r">Apunts 3.6 · lab 4-Feature-Engineering.R · fastDummies</span>
+    <div class="col" style="gap:16px">
+      <div class="card r"><div class="lbl">Eliminades</div><p style="font-size:19px"><b>6</b> variables constants o redundants.</p></div>
+      <div class="card r"><div class="lbl">Creades · passa el ratolí</div><div class="row" style="gap:7px" id="fe-chips"></div></div>
+      <div class="card key r"><div class="lbl">Dues versions</div><p style="font-size:19px"><b>Factors</b> per als arbres · <b>one-hot</b> per a KNN i SVR.</p></div>
+      <span class="ref r">Apunts 3.6 · lab 4-Feature-Engineering.R</span>
     </div>
     <div class="col r" style="gap:14px">
       <div class="row" style="gap:34px">
@@ -348,7 +408,7 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
         <div class="stat"><span class="lbl">Numèriques</span><span class="v">20</span></div>
         <div class="stat"><span class="lbl">One-hot</span><span class="v">258</span></div>
       </div>
-      <div class="lbl">Metadades per blocs · passa el ratolí per veure exemples</div>
+      <div class="lbl">Metadades per blocs</div>
       <div class="bars" id="ch-meta"></div>
     </div>
   </div>
@@ -356,7 +416,7 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
 </section>
 
 <!-- ============ S4 PREPARACIÓ ============ -->
-<section class="slide" id="s7" data-t="40" data-sec="Secció 4" data-title="Preparació per al modelatge">
+<section class="slide" id="s7" data-p="1" data-t="40" data-sec="Secció 4" data-title="Preparació per al modelatge">
   <svg class="decor" data-decor="hatch-r" aria-hidden="true"></svg>
   <header class="hd r"><span class="eb">§4 · Preparació per al modelatge</span><span class="pg"></span></header>
   <h2 class="r">Les mateixes particions per a tots els models.</h2>
@@ -371,98 +431,102 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
     <p id="vtext" style="min-height:64px;max-width:1250px"></p>
   </div>
   <div class="row r" style="gap:18px;margin-top:auto">
-    <div class="card" style="flex:1"><div class="lbl">Predictors candidats</div><p>Els <b>100</b> de la base preprocessada (o 258 columnes one-hot). La selecció la fa cada model per CV.</p></div>
-    <div class="card" style="flex:1"><div class="lbl">Balanceig</div><p><b>No aplica</b>: és regressió. L'equivalent és l'asimetria del target, que tractem amb les escales y, √y i log y.</p></div>
-    <div class="card" style="flex:1"><div class="lbl">Mètrica</div><p>RMSE sempre <b>a mà i en euros</b>, encara que el model aprengui √y o log y.</p></div>
+    <div class="card" style="flex:1"><div class="lbl">Predictors</div><p style="font-size:19px"><b>100</b> (258 en one-hot)</p></div>
+    <div class="card" style="flex:1"><div class="lbl">Balanceig</div><p style="font-size:19px"><b>No aplica</b>: és regressió</p></div>
+    <div class="card" style="flex:1"><div class="lbl">Mètrica</div><p style="font-size:19px"><b>RMSE en euros</b>, sempre</p></div>
   </div>
-  <footer class="ft"><span>Defensa · Secció 4 · Tema 3 Validació · apunts 2.2</span><span class="grp"></span></footer>
+  <footer class="ft"><span>Defensa · Secció 4 · Tema 3 Validació</span><span class="grp"></span></footer>
 </section>
 
-<section class="slide" id="s8" data-t="90" data-sec="Secció 5" data-title="Com hi hem arribat">
+<!-- ============ S5 RESULTATS DE TOTS ELS MODELS ============ -->
+<section class="slide" id="s8" data-t="60" data-p="1" data-sec="Secció 5" data-title="Resultats de tots els models">
   <svg class="decor" data-decor="hatch-l" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§5 · Resultats · Pas a pas</span><span class="pg"></span></header>
-  <h2 class="r">De 231 a 151 euros d'error, pas a pas.</h2>
-  <div class="g-54">
-    <div class="col r" style="gap:12px">
-      <div class="row" style="justify-content:space-between;align-items:center"><div class="lbl" id="fi-lbl"></div>
-        <div class="seg" role="group" aria-label="Mesura"><button type="button" aria-pressed="true" data-fi="mit">Mitjana</button><button type="button" aria-pressed="false" data-fi="var">Variància</button><button type="button" aria-pressed="false" data-fi="rmse">RMSE CV</button></div></div>
-      <div class="bars" id="ch-final" style="--cols:250px"></div>
-    </div>
-    <div class="col" style="gap:14px">
-      <div class="card r"><div class="lbl">1 · Entendre</div><p style="font-size:18px">CART i KNN: senzills, però lluny. Mostren què importa: nits, destí i allotjament.</p></div>
-      <div class="card r"><div class="lbl">2 · Reduir la variància</div><p style="font-size:18px">Bagging i Random Forest fan la mitjana de molts arbres.</p></div>
-      <div class="card r"><div class="lbl">3 · Reduir el biaix</div><p style="font-size:18px">El boosting corregeix els errors arbre a arbre: els millors models sols.</p></div>
-      <div class="card key r"><div class="lbl">4 · Combinar</div><p style="font-size:18px">Ajuntar models que s'equivoquen diferent dona el millor error intern.</p></div>
-      <p class="r" style="font-size:16px">Mitjana i variància de l'RMSE en els mateixos 10 grups de viatges.</p>
-    </div>
+  <header class="hd r"><span class="eb">§5 · Resultats · Tots els models</span><span class="pg"></span></header>
+  <h2 class="r">De 231 a 152 euros d'error, sense sobreajust.</h2>
+  <div class="r" id="tb-models"></div>
+  <div class="row r" style="gap:18px;margin-top:auto">
+    <div class="card key" style="flex:1"><div class="lbl">El millor</div><p style="font-size:19px">Boosting combinat amb SVR: <b>152,3 €</b>.</p></div>
+    <div class="card" style="flex:1"><div class="lbl">Sense sobreajust</div><p style="font-size:19px">Test intern ≤ CV en <b>5 de 6</b> models.</p></div>
   </div>
-  <footer class="ft"><span>Defensa · Secció 5</span><span class="grp"></span></footer>
+  <footer class="ft"><span>Defensa · Secció 5 · passa el ratolí per veure la configuració · * KNN: cada viatge és el seu propi veí</span><span class="grp"></span></footer>
 </section>
 
-<section class="slide" id="s9" data-t="70" data-sec="Secció 6" data-title="El model final">
+<!-- ============ S6 MODEL GUANYADOR (1/3): LA BASE ============ -->
+<section class="slide" id="s9" data-t="60" data-p="2" data-sec="Secció 6" data-title="Model guanyador (1/3): la base">
   <svg class="decor" data-decor="hero-r" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§6 · Model final · 11_boosting_superlearner.R</span><span class="pg"></span></header>
-  <h2 class="r">Boosting en quatre escales, més una SVR.</h2>
-  <div class="g2">
-    <div class="col" style="gap:14px">
-      <div class="lbl r">Pes de cada model (NNLS)</div>
+  <header class="hd r"><span class="eb">§6 · Model guanyador (1/3) · La base</span><span class="pg"></span></header>
+  <h2 class="r">La base: boosting en quatre escales, més una SVR.</h2>
+  <div class="g2" style="gap:56px">
+    <div class="col" style="gap:20px">
+      <div class="row r" style="gap:40px"><div class="stat acc big"><span class="lbl">RMSE CV</span><span class="v">152,3</span></div><div class="stat"><span class="lbl">MAE</span><span class="v">76,5</span></div><div class="stat"><span class="lbl">R²</span><span class="v">0,93</span></div><div class="stat"><span class="lbl">Variància</span><span class="v">574</span></div></div>
+      <div class="lbl r" style="margin-top:8px">Pes de cada model (NNLS)</div>
       <div class="bars r" id="ch-pesos"></div>
-      <div class="row r" style="gap:34px;margin-top:14px"><div class="stat acc big"><span class="lbl">RMSE CV</span><span class="v">152,3</span></div><div class="stat"><span class="lbl">Mitjana</span><span class="v">150,7</span></div><div class="stat"><span class="lbl">Variància</span><span class="v">574</span></div><div class="stat"><span class="lbl">MAE</span><span class="v">76,5</span></div></div>
     </div>
-    <div class="col" style="gap:14px">
-      <div class="card r"><div class="lbl">XGBoost i GBM</div><p>La despesa en brut, arrel, arrel cúbica i log. Hiperparàmetres triats entre 150 configuracions.</p></div>
-      <div class="card r"><div class="lbl">SVR</div><p>No és un arbre: s'equivoca en viatges diferents i per això pesa un 24%.</p></div>
-      <div class="card r"><div class="lbl">Viatges bessons</div><p>216 viatges de test repeteixen un de train: en copiem la despesa.</p></div>
-      <div class="card r"><div class="lbl">Sense sobreajust</div><p>Els pesos i l'error es calculen sempre amb viatges que el model no ha vist.</p></div>
-      <span class="ref r">Tema 8 · Boosting-Mejorado.R · SuperLearners.R · apunts, capítol 8</span>
-    </div>
-  </div>
-  <footer class="ft"><span>Defensa · Secció 6</span><span class="grp"></span></footer>
-</section>
-
-<section class="slide" id="s10" data-t="70" data-sec="Secció 6" data-title="El filtre de viatges extrems">
-  <svg class="decor" data-decor="hatch-r" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§6 · Model final · 12_filtre_extrems.R</span><span class="pg"></span></header>
-  <h2 class="r">Els viatges llargs a Amèrica tenen el seu propi model.</h2>
-  <div class="g2">
     <div class="col" style="gap:16px">
-      <div class="card key r"><div class="lbl">L'alarma salta si el viatge és</div><div class="row" style="gap:8px"><span class="chip on">a Amèrica</span><span class="chip on">en avió</span><span class="chip on">de 14 nits o més</span><span class="chip on">amb allotjament de pagament</span></div></div>
-      <div class="row r" style="gap:44px"><div class="stat acc big"><span class="lbl">Outliers amb aquest perfil</span><span class="v">100%</span></div><div class="stat big"><span class="lbl">Outliers a tot el train</span><span class="v">2%</span></div></div>
-      <p class="r">Costen <b>3.743 €</b> de mitjana, contra 498 € de la resta. Els prediu un <b>GBM en log</b>, perquè l'error creix en proporció a la despesa.</p>
-      <div class="card r"><div class="lbl">D'on surt la idea</div><p>De mirar on discrepen més els models al test.</p></div>
-    </div>
-    <div class="col r" style="gap:14px">
-      <div class="lbl">Viatges de test amb alarma · predicció en euros</div>
-      <div class="cmp" style="font-size:19px;row-gap:16px"><span class="h">Viatge</span><span class="h n">Boosting</span><span class="h n">GBM log</span>
-        <span>006962 · 19 nits</span><span class="n">4.172</span><span class="n w">5.239</span>
-        <span>007072 · 22 nits</span><span class="n">3.776</span><span class="n">3.594</span>
-        <span>007471 · 16 nits</span><span class="n">3.493</span><span class="n">3.279</span>
-        <span>006235 · 14 nits</span><span class="n">2.870</span><span class="n">2.762</span></div>
-      <div class="card" style="margin-top:18px"><div class="lbl">El que no diu la validació creuada</div><p>Al train el filtre <b>empitjora</b> l'error: de 152,3 a 155,6. La millora a Kaggle ve gairebé tota d'un viatge.</p></div>
+      <div class="lbl r">Paràmetres</div>
+      <div class="cmp prm r" style="grid-template-columns:.9fr 1.6fr"><span class="h">Model</span><span class="h">Configuració</span>
+        <span><b>XGBoost</b><br><span style="font-size:13px;color:var(--muted)">y · √y · ∛y · log y</span></span><span>800–2.000 rondes · eta 0,015–0,03 · prof. 3–6</span>
+        <span><b>GBM</b></span><span>1.500 arbres · prof. 7 · shrinkage 0,05</span>
+        <span><b>SVR</b> <span style="font-size:13px;color:var(--muted)">log y</span></span><span>nucli RBF · C = 6 · σ = 0,003</span></div>
+      <div class="card key r" style="margin-top:8px"><div class="lbl">Combinació</div><p style="font-size:19px">Pesos amb <b>NNLS</b>, avaluats amb <b>CV niada</b>.</p></div>
+      <a class="ref r" id="gh-base" target="_blank" rel="noopener">GitHub · Scripts/11_boosting_superlearner.R</a>
     </div>
   </div>
-  <footer class="ft"><span>Defensa · Secció 6</span><span class="grp"></span></footer>
+  <footer class="ft"><span>Defensa · Secció 6 · Tema 8 · Boosting-Mejorado.R · SuperLearners.R</span><span class="grp"></span></footer>
 </section>
 
-<section class="slide" id="s11" data-t="60" data-sec="Secció 6" data-title="Kaggle i mesures internes">
+<!-- ============ S6 MODEL GUANYADOR (2/3): COM TROBEM ELS VIATGES EXTREMS ============ -->
+<section class="slide" id="s10" data-t="75" data-p="2" data-sec="Secció 6" data-title="Model guanyador (2/3): com trobem el filtre">
+  <svg class="decor" data-decor="hatch-r" aria-hidden="true"></svg>
+  <header class="hd r"><span class="eb">§6 · Model guanyador (2/3) · Com trobem els viatges extrems</span><span class="pg"></span></header>
+  <h2 class="r">On els models no es posen d'acord, hi ha un error a prop.</h2>
+  <div class="g-45" style="gap:48px">
+    <div class="col" style="gap:14px">
+      <div class="card stp r"><div class="lbl acc">① Mesurem el desacord</div><p>Desviació entre els <b>8 models</b>. Típic: <b>25 €</b>.</p></div>
+      <div class="card stp r"><div class="lbl acc">② Al train, avisa</div><p>L'1% amb més desacord: RMSE <b>658 €</b> (la resta, 140 €).</p></div>
+      <div class="card stp r"><div class="lbl acc">③ Al test, el perfil</div><p>El <b>006962</b> és el 4t de 1.509.</p></div>
+      <div class="card key r"><div class="lbl">Alarma → GBM en log</div><div class="row" style="gap:8px"><span class="chip on">Amèrica</span><span class="chip on">avió</span><span class="chip on">≥ 14 nits</span><span class="chip on">allotjament de pagament</span></div></div>
+    </div>
+    <div class="col r" style="gap:12px">
+      <div class="row" style="justify-content:space-between;align-items:baseline"><div class="lbl">Viatges de test amb alarma · predicció de cada model</div><div class="lbl">rànquing</div></div>
+      <div id="ch-desacord"></div>
+      <div class="lg" id="lg-desacord"></div>
+      <div class="row" style="gap:40px;margin-top:6px"><div class="stat acc"><span class="lbl">Outliers amb aquest perfil (train)</span><span class="v">19 / 19</span></div><div class="stat"><span class="lbl">Despesa mitjana</span><span class="v">3.743 <small>€</small></span></div></div>
+    </div>
+  </div>
+  <footer class="ft"><span>Defensa · Secció 6 · 12_filtre_extrems.R</span><span class="grp"></span></footer>
+</section>
+
+<!-- ============ S6 MODEL GUANYADOR (3/3): VALIDACIÓ I DECISIÓ ============ -->
+<section class="slide" id="s11" data-t="75" data-p="2" data-sec="Secció 6" data-title="Model guanyador (3/3): validació i decisió">
   <svg class="decor" data-decor="contour-bl" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">§6 · Dos models, dues preguntes</span><span class="pg"></span></header>
-  <h2 class="r">Defensem el millor a Kaggle i ensenyem el que triaríem nosaltres.</h2>
-  <div class="g2" style="flex:0 0 auto">
-    <div class="card key r" style="gap:16px;padding:30px"><div class="lbl acc">El millor a Kaggle · model final</div><h3 style="font-size:32px">Boosting + filtre</h3>
-      <div class="row" style="gap:34px"><div class="stat acc big"><span class="lbl">Públic</span><span class="v">154,82</span></div><div class="stat"><span class="lbl">Mitjana</span><span class="v">153,7</span></div><div class="stat"><span class="lbl">Variància</span><span class="v">661</span></div></div>
-      <p>Encerta millor el viatge que més pesa a la puntuació pública.</p><a class="acc mono" id="gh-ens" target="_blank" rel="noopener">Scripts/12_filtre_extrems.R</a></div>
-    <div class="card r" style="gap:16px;padding:30px"><div class="lbl">El millor amb mesures internes · alternativa</div><h3 style="font-size:32px">Boosting sense filtre</h3>
-      <div class="row" style="gap:34px"><div class="stat big"><span class="lbl">Públic</span><span class="v">182,43</span></div><div class="stat acc"><span class="lbl">Mitjana</span><span class="v">150,7</span></div><div class="stat acc"><span class="lbl">Variància</span><span class="v">574</span></div></div>
-      <p>Menys error i més estable en 6.034 viatges. És el que faríem servir amb viatges nous.</p><span class="mono">Scripts/11_boosting_superlearner.R</span></div>
+  <header class="hd r"><span class="eb">§6 · Model guanyador (3/3) · Validació i decisió</span><span class="pg"></span></header>
+  <h2 class="r">Guanya a Kaggle i perd a les validacions internes.</h2>
+  <div class="g-54" style="gap:48px">
+    <div class="col r" style="gap:12px">
+      <div class="cmp val"><span class="h">RMSE (€)</span><span class="h n">Sense filtre</span><span class="h n">Amb filtre</span>
+        <span>CV per grups</span><span class="n w">152,3</span><span class="n">155,6</span>
+        <span>Variància entre 10 grups</span><span class="n w">574</span><span class="n">661</span>
+        <span>19 viatges d'alarma (train)</span><span class="n w">596</span><span class="n">821</span>
+        <span>12 alternatives amb train</span><span class="n w">152,3</span><span class="n">+0,8 a +4,7</span>
+        <span class="kg">Kaggle públic</span><span class="n kg">182,43</span><span class="n w kg">154,82</span></div>
+      <div class="row" style="gap:40px;margin-top:22px"><div class="stat"><span class="lbl">Viatges que puntua Kaggle</span><span class="v">≈ 755</span></div><div class="stat acc"><span class="lbl">Un sol viatge mou la nota</span><span class="v">28 €</span></div></div>
+    </div>
+    <div class="col" style="gap:18px">
+      <div class="card key r" style="gap:10px;padding:26px"><div class="lbl acc">Per a la competició</div><h3 style="font-size:28px">Boosting + filtre (12)</h3>
+        <div class="stat acc big"><span class="lbl">Kaggle públic</span><span class="v">154,82</span></div>
+        <p class="mono" style="font-size:14px">GBM log: 2.000 arbres · prof. 7 · shrinkage 0,05</p>
+        <a class="acc mono" id="gh-ens" target="_blank" rel="noopener" style="font-size:14px">Scripts/12_filtre_extrems.R</a></div>
+      <div class="card r" style="gap:10px;padding:26px"><div class="lbl">Per a viatges nous</div><h3 style="font-size:28px">Boosting sense filtre (11)</h3>
+        <div class="stat"><span class="lbl">RMSE CV</span><span class="v">152,3</span></div></div>
+    </div>
   </div>
-  <p class="lead r" style="max-width:1300px">Un sol viatge mou la nota pública 28 euros. Per això una puntuació de Kaggle no és suficient per dir quin model és millor.</p>
-  <footer class="ft"><span>Defensa · Secció 6</span><span class="grp"></span></footer>
+  <footer class="ft"><span>Defensa · Secció 6 · 11, 12 i 13_resum_final.R</span><span class="grp"></span></footer>
 </section>
 
-<section class="slide" id="s12" data-t="50" data-sec="Secció 6" data-title="Té sentit predir el consum turístic?">
+<section class="slide" id="s12" data-p="2" data-t="40" data-sec="Secció 6" data-title="Té sentit predir el consum turístic?">
   <svg class="decor" data-decor="ribbon-b" aria-hidden="true"></svg>
-  <header class="hd r"><span class="eb">Reflexió · Límits del model</span><span class="pg"></span></header>
+  <header class="hd r"><span class="eb">Reflexió · Té sentit predir el consum turístic?</span><span class="pg"></span></header>
   <h2 class="r">A la pràctica no es prediu la despesa d'un viatge concret: no té sentit.</h2>
   <div class="row" style="gap:20px;margin-top:10px">
     <div class="card r" style="flex:1"><div class="lbl acc">Varia massa</div><span class="stat"><span class="v">110%</span></span><p>La desviació típica és més gran que la despesa mitjana.</p></div>
@@ -475,14 +539,14 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
 </section>
 
 <!-- ============ CONCLUSIONS ============ -->
-<section class="slide" id="s16" data-t="30" data-sec="Conclusions" data-title="Conclusions">
+<section class="slide" id="s16" data-p="2" data-t="30" data-sec="Conclusions" data-title="Conclusions">
   <svg class="decor" data-decor="hero" aria-hidden="true"></svg>
   <header class="hd r"><span class="eb">Conclusions</span><span class="pg"></span></header>
   <h2 class="r">El boosting guanya, i un sol viatge decideix la nota.</h2>
   <div class="row" style="gap:20px;margin-top:10px">
     <div class="card r" style="flex:1"><div class="lbl acc">01 · Dades</div><p>El 91% dels buits eren <b>estructurals</b>: no s'havien d'imputar.</p></div>
-    <div class="card r" style="flex:1"><div class="lbl acc">02 · Model</div><p>El <b>boosting</b> combinat amb una SVR té el millor error intern: 152,3.</p></div>
-    <div class="card r" style="flex:1"><div class="lbl acc">03 · Kaggle</div><p>Amb el <b>filtre</b> de viatges extrems arribem a 154,82 al públic.</p></div>
+    <div class="card r" style="flex:1"><div class="lbl acc">02 · Model</div><p>El <b>boosting</b> combinat amb una SVR té el millor error intern: 152,3, sense sobreajust.</p></div>
+    <div class="card r" style="flex:1"><div class="lbl acc">03 · Filtre</div><p>El <b>desacord entre models</b> troba els viatges extrems. Guanya a Kaggle (154,82), però no a la CV.</p></div>
     <div class="card r" style="flex:1"><div class="lbl acc">04 · Límits</div><p>La despesa d'un viatge concret és massa variable per predir-la bé.</p></div>
   </div>
   <div class="term r" style="margin-top:auto;width:760px"><span class="tl" style="--d:0"><span class="dm">$</span> git clone github.com/bufii/Mineria-de-datos</span><span class="tl" style="--d:1"><span class="dm">$</span> cd Scripts &amp;&amp; Rscript executar_tot.R</span><span class="tl cur" style="--d:2"><span class="ok">✓</span> reproduïble · llavor 123 · ≈ 80 min</span></div>
@@ -490,7 +554,7 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
 </section>
 
 <!-- ============ REFERÈNCIES I IA ============ -->
-<section class="slide" id="s17" data-t="10" data-sec="Referències" data-title="Referències i ús de la IA">
+<section class="slide" id="s17" data-p="2" data-t="10" data-sec="Referències" data-title="Referències i ús de la IA">
   <svg class="decor" data-decor="hatch-r" aria-hidden="true"></svg>
   <header class="hd r"><span class="eb">Referències i declaració d'ús de la IA</span><span class="pg"></span></header>
   <h2 class="r">Referències i ús de la IA.</h2>
@@ -518,7 +582,8 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
   <button class="nb" id="b-prev" type="button" aria-label="Diapositiva anterior">←</button>
   <span class="cnt" id="cnt">1 / 13</span>
   <button class="nb" id="b-next" type="button" aria-label="Diapositiva següent">→</button>
-  <button class="nb" id="b-idx" type="button" aria-label="Índex (tecla I)">Índex</button>
+  <button class="nb" id="b-idx" type="button" aria-label="Índex i normativa (tecla I)">Índex</button>
+  <button class="nb" id="b-notes" type="button" aria-label="Guió del ponent (tecla G)">Guió</button>
   <button class="nb" id="b-tim" type="button" aria-label="Temporitzador de 10 minuts (tecla T)">10:00</button>
   <div class="thm" role="group" aria-label="Tema de la presentació (tecla D)">
     <button type="button" data-thm="light" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"/></svg>Clar</button>
@@ -527,24 +592,31 @@ html.tx, html.tx *, html.tx *::before, html.tx *::after{transition:background-co
   <button class="nb" id="b-fs" type="button" aria-label="Pantalla completa (tecla F)">⛶</button>
 </nav>
 <aside class="idx" id="idx" hidden aria-label="Índex de diapositives"></aside>
+<aside class="notes" id="notes" hidden aria-label="Guió del ponent"></aside>
+<div id="guio-print"></div>
 
 <script id="dades" type="application/json">{"target":{"n":6034,"mitjana":508.7,"mediana":346.2,"max":6058,"min":13.9,"skew":3.2,"skew_log":-0.09,"hist_brut":[918,1020,787,622,514,445,346,280,230,161,136,98,75,62,50,41,28,28,28,17,13,13,8,10,16,6,8,6,3,6,6,8,5,5,5,3,1,4,0,2,1,2,2,1,3,2,3,1,1,1,0,0,1,0,1,0,0,0,0,0,1],"hist_log":[2,0,0,1,0,9,4,1,3,11,25,36,46,80,79,93,97,135,144,149,132,131,129,127,160,195,151,166,203,188,205,214,227,222,233,235,240,237,228,220,208,192,155,145,109,85,83,63,45,42,27,26,21,15,19,14,7,6,11,1,1,1]},"missings":[{"v":"PAGO_ALOJA","estructural":97.7,"noresposta":0,"imputat":0},{"v":"PPAL_TRANSP_PAQ","estructural":97.5,"noresposta":0,"imputat":0},{"v":"PAGO_MANUT","estructural":96.9,"noresposta":0,"imputat":0},{"v":"PAGO_TRANS","estructural":96.9,"noresposta":0,"imputat":0},{"v":"ANT_PAQ","estructural":96.4,"noresposta":0.2,"imputat":0},{"v":"RESERV_PAQ","estructural":96.4,"noresposta":0.2,"imputat":0},{"v":"PPAL_ALOJA_PAQ","estructural":96.5,"noresposta":0.1,"imputat":0},{"v":"PAQ_ACT","estructural":96.4,"noresposta":0,"imputat":0},{"v":"PAQ_ALOJA","estructural":96.4,"noresposta":0,"imputat":0},{"v":"PAQ_COMBEB","estructural":96.4,"noresposta":0,"imputat":0},{"v":"PAQ_TRANSP","estructural":96.4,"noresposta":0,"imputat":0},{"v":"AVE","estructural":95.9,"noresposta":0,"imputat":0},{"v":"LOW_COST","estructural":87.9,"noresposta":0,"imputat":0},{"v":"ANT_TRANSP","estructural":79.1,"noresposta":0.5,"imputat":0},{"v":"RESERV_TRANSP","estructural":79.1,"noresposta":0.5,"imputat":0},{"v":"NESTR_PPAL","estructural":79.5,"noresposta":0,"imputat":0},{"v":"ANT_ALOJA","estructural":59.4,"noresposta":1.2,"imputat":0},{"v":"RESERV_ALOJA","estructural":59.4,"noresposta":1.2,"imputat":0},{"v":"FIDELIDAD_DEST","estructural":1.8,"noresposta":34.8,"imputat":0},{"v":"GRADO_SATISF","estructural":0,"noresposta":0,"imputat":36.6},{"v":"SITPROF","estructural":31.7,"noresposta":0,"imputat":0.5},{"v":"ACTI_* (26)","estructural":1.8,"noresposta":3.6,"imputat":0},{"v":"PAQUETE","estructural":1.8,"noresposta":0,"imputat":0},{"v":"VIAJA_* (6)","estructural":1.8,"noresposta":0,"imputat":0},{"v":"NIVELEST","estructural":0,"noresposta":0,"imputat":0.5},{"v":"RELAECON","estructural":0,"noresposta":0,"imputat":0.5}],"final":{"models":[{"m":"CART","rmse":231.7,"mit":230.7,"var":752.9,"sd":27.4,"mae":123.7},{"m":"KNN ponderat","rmse":219.2,"mit":216.6,"var":1267.2,"sd":35.6,"mae":111.1},{"m":"Bagging","rmse":187.3,"mit":185.6,"var":898.2,"sd":30.0,"mae":95.8},{"m":"Random Forest","rmse":178.0,"mit":176.1,"var":860.4,"sd":29.3,"mae":91.4},{"m":"GBM","rmse":162.9,"mit":161.5,"var":626.7,"sd":25.0,"mae":83.2},{"m":"XGBoost","rmse":159.9,"mit":158.3,"var":632.5,"sd":25.1,"mae":82.6},{"m":"Ensemble (07)","rmse":156.0,"mit":154.5,"var":615.5,"sd":24.8,"mae":78.4},{"m":"SuperLearner (09)","rmse":154.2,"mit":152.9,"var":513.2,"sd":22.7,"mae":78.7},{"m":"Boosting + SVR (11)","rmse":152.3,"mit":150.7,"var":573.8,"sd":24.0,"mae":76.5},{"m":"Boosting + filtre (12)","rmse":155.6,"mit":153.7,"var":660.8,"sd":25.7,"mae":77.1}],"pesos":{"xgb_brut":0.113,"xgb_arrel":0.0,"xgb_cubica":0.177,"xgb_log":0.247,"gbm_brut":0.237,"svr_log":0.243}}}
 </script>
+<script id="dades2" type="application/json">{"taula": [["1 · Entendre", "CART", "rpart · cp 0,0001 · minbucket 20", 179.6, 230.8, 237.0, 231.7, 230.7, 753, 123.7, 0.828], ["", "KNN ponderat", "k = 7 · pes 1/d · 130 variables", 2.7, 226.7, 212.4, 219.2, 216.6, 1267, 111.1, 0.846], ["2 · Variància", "Bagging", "500 arbres · mtry 100 (totes)", 69.5, 192.0, 190.7, 187.3, 185.6, 898, 95.8, 0.887], ["", "Random Forest", "1.000 arbres · mtry 33 · node ≥ 5", 77.6, 181.7, 169.1, 178.0, 176.1, 860, 91.4, 0.898], ["3 · Biaix", "GBM", "√y · 2.800 arbres · prof. 7 · shrink. 0,02", 63.0, 166.2, 148.5, 162.9, 161.5, 627, 83.2, 0.915], ["", "XGBoost", "√y · 1.900 rondes · eta 0,02 · prof. 4", 88.5, 164.6, 146.6, 159.9, 158.3, 632, 82.6, 0.918], ["4 · Combinar", "Ensemble (07)", "NNLS de 12 models · 10 folds", null, null, null, 156.0, 154.5, 616, 78.4, 0.922], ["", "SuperLearner (09)", "XGB, GBM, RF, Elastic Net, SVR · NNLS", null, null, null, 154.2, 152.9, 513, 78.7, 0.924], ["", "Boosting + SVR (11)", "XGB en 4 escales + GBM + SVR · NNLS", null, null, null, 152.3, 150.7, 574, 76.5, 0.925], ["5 · Extrems", "Boosting + filtre (12)", "11 + GBM log als viatges amb alarma", null, null, null, 155.6, 153.7, 661, 77.1, 0.922]], "desacord": [{"id": "007471", "nits": 16, "rang": 1, "sd": 927, "p": {"xgb_arrel": 3669, "xgb_log": 3564, "gbm_arrel": 3555, "gbm_log": 3279, "gbm_brut": 3867, "rf": 4120, "enet_log": 6227, "svr_log": 3912}}, {"id": "006962", "nits": 19, "rang": 4, "sd": 478, "p": {"xgb_arrel": 3823, "xgb_log": 4201, "gbm_arrel": 4125, "gbm_log": 5239, "gbm_brut": 3928, "rf": 3677, "enet_log": 4061, "svr_log": 3991}}, {"id": "007072", "nits": 22, "rang": 7, "sd": 375, "p": {"xgb_arrel": 3608, "xgb_log": 3931, "gbm_arrel": 3854, "gbm_log": 3594, "gbm_brut": 4053, "rf": 3500, "enet_log": 4661, "svr_log": 4110}}, {"id": "006235", "nits": 14, "rang": 50, "sd": 161, "p": {"xgb_arrel": 2760, "xgb_log": 3021, "gbm_arrel": 2583, "gbm_log": 2762, "gbm_brut": 2706, "rf": 2820, "enet_log": 2661, "svr_log": 2485}}], "guio": {"s1": "Bon dia. Som el Grup 5 i us presentem el nostre model per predir la despesa total d'un viatge. Jo presentaré les dades i la preparació, i {P2} us explicarà els models i el model guanyador.", "s2": "Cada fila és un viatge de l'agost de 2025, amb 92 variables, i hem de predir la despesa total en euros. El KPI principal és l'RMSE, que eleva els errors al quadrat: un error de 1.000 € pesa com cent de 100 €, i per això els viatges cars manen. El MAE ens diu com ens equivoquem en un viatge típic. La despesa és molt asimètrica, 3,2; en log queda simètrica, i per això provarem models en diverses escales.", "s3": "Hem seguit CRISP-DM, amb un script d'R i un responsable per fase. És un cicle: després d'avaluar la primera volta de models, vam tornar a la preparació per afegir variables i tractar els viatges extrems.", "s4": "Abans d'imputar, vam mirar per què faltaven dades. El 91% dels buits eren estructurals: la pregunta no s'aplicava, com les estrelles de l'hotel si no t'hi allotges; això és 'No aplica' i no s'imputa. La resta, segons el test de Little, no són completament aleatoris; suposem MAR i imputem amb MICE, només amb el train. Els outliers són viatges cars reals: si els traiem, el model infraestima. I els duplicats són el mateix viatge repetit: van sempre al mateix fold perquè la validació no sigui optimista.", "s6": "Hem tret sis variables constants o redundants, n'hem creat de noves, com el nombre d'activitats o si l'allotjament és de pagament, i agrupat les categories petites. En surten 100 predictors, en dues versions: factors per als arbres i one-hot per a KNN i SVR, que treballen amb distàncies.", "s7": "Validem sempre igual: un hold-out 80/20 amb els viatges idèntics al mateix costat, 10-fold CV dins del train intern per triar hiperparàmetres, i prediccions fora de fold, OOF, sobre tot el train: cada viatge el prediu un model que no l'ha vist. Mesurem sempre en euros: si el model aprèn el log, el desfem abans. No hi ha balanceig perquè és regressió.", "s8": "Aquí hi ha tots els models amb els mateixos KPIs. Passem de 231 € d'error amb un arbre a 152 amb el boosting combinat. Bagging i random forest redueixen la variància fent la mitjana de molts arbres; el boosting redueix el biaix, perquè cada arbre corregeix l'anterior. Sobre el sobreajust: és normal que el train sigui baix; el que comprovem és que el test intern no sigui pitjor que la CV, i en 5 de 6 models no ho és.", "s9": "El model guanyador té dues parts. La base és un XGBoost sobre la despesa en quatre escales: en brut manen els viatges cars i en log pesen igual tots, així que cada escala s'equivoca diferent. Hi afegim un GBM i una SVR, que no és un arbre i aporta un 24%. Els pesos els tria un NNLS, una regressió amb pesos positius, avaluada amb CV niada perquè els pesos no vegin el viatge que s'avalua. Resultat: 152,3 € de RMSE.", "s10": "La segona part és un filtre per als viatges extrems. Per a cada viatge mirem quant discrepen els 8 models; el normal són 25 €. Si discrepen molt, el viatge cau on hi ha poques dades semblants. Ho vam comprovar al train: l'1% amb més desacord té un error de 658 € contra 140. Al test, el 006962 és el quart de 1.509, i els que surten dalt comparteixen perfil: Amèrica, avió, 14 nits o més i allotjament de pagament. Al train, els 19 viatges amb aquest perfil són tots outliers. Quan salta l'alarma, els prediu un GBM en log, que s'atreveix a predir més amunt.", "s11": "El vam validar de diverses maneres. A la CV per grups el filtre empitjora, de 152,3 a 155,6; la variància també; als 19 viatges d'alarma del train el GBM log es passa; i cap de les 12 alternatives fetes només amb train millora. L'única mesura on guanya és Kaggle: de 182 a 155. Per tant, per a la competició ens quedem el model amb filtre, que és el que puntua; però per fer-lo servir amb viatges nous, triaríem el model sense filtre, que guanya les validacions internes.", "s12": "Una reflexió: a la pràctica no es prediu la despesa d'un viatge concret. Varia massa, la desviació és més gran que la mitjana; l'1% de viatges més cars fa el 27% de l'error; i falten coses com els preus del moment o les ofertes. El que es fa és estimar totals i mitjanes per grups, on els errors es compensen, i estudiar què encareix un viatge.", "s16": "En resum: mirar les dades abans d'imputar ens va estalviar errors; el boosting combinat és el millor model intern i no sobreajusta; el filtre guanya a Kaggle però no a la validació; i un sol viatge pot moure la nota desenes d'euros. Tot és reproduïble des del GitHub.", "s17": "Aquí teniu les referències i la declaració d'ús de la IA. Moltes gràcies; si teniu preguntes, les responem."}, "relleu": {"s8": "Ara {P2} us explica el model guanyador."}}</script>
 <script>
 /* =====================================================================
    EDITEU AQUÍ les dades del grup (portada, peu de pàgina i referències)
    ===================================================================== */
 const CONFIG = {
   grup: "Grup 5",
-  kaggle: "ID Kaggle: Grup 5",                        // ID de Kaggle (opcional): si es deixa buit no es mostra
-  estudis: "Grau en Estadística · UB–UPC",
-  membres: [                         // [nom, correu] (el correu és opcional)
+  kaggle: "ID Kaggle: Grup 5",                        // ID de Kaggle: si es deixa buit no es mostra
+  // valors per defecte de la portada; cada membre els pot canviar a la seva fila
+  universitat: "UB – UPC",
+  grau: "Grau en Estadística",
+  membres: [                         // [nom, correu, universitat, grau] · la normativa demana el correu
     ["Martí Casals Anglada", ""],
     ["Ernest Juncosa Padrós", ""],
     ["David Fornons Mateu", ""],
     ["Daniela Mary Pertegás Herrera", ""],
-    ["Joel Filella Santamaría", ""]
+    ["Joel Filella Santamaría", "", "UPC", "Grau en Matemàtiques"]
   ],
+  // qui presenta: data-p="1" o data-p="2" a cada diapositiva (1: dades, diapositives 1-7; 2: models, 8-13)
+  ponents: ["", "Martí Casals"],     // si un nom queda buit, surt "Ponent 1" / "Ponent 2"
   // responsable de cada fase del CRISP-DM (diapositiva 3), en el mateix ordre que les fases
   responsables: ["Martí Casals", "Ernest Juncosa", "Daniela Pertegás", "David Fornons i Joel Filella", "Martí Casals", "Tot l'equip"],
   github: "https://github.com/bufii/Mineria-de-datos",
@@ -644,11 +716,13 @@ slides.forEach((s, i) => {
   const pg = $(".pg", s); if (pg) pg.textContent = String(i + 1).padStart(2, "0") + " / " + N;
   $$(".grp", s).forEach(g => g.textContent = CONFIG.grup + (CONFIG.kaggle ? " · " + CONFIG.kaggle : " · MEMD 2025-26"));
 });
-$("#cv-grup").textContent = CONFIG.grup; $("#cv-kaggle").textContent = "· " + (CONFIG.kaggle || CONFIG.estudis);
-CONFIG.membres.forEach(([nom, mail]) => { const d = document.createElement("div"); d.className = "mono"; d.style.cssText = "font-size:15px;color:var(--ink-2)"; d.textContent = nom + (mail ? " · " + mail : ""); $("#cv-membres").appendChild(d); });
+$("#cv-grup").textContent = CONFIG.grup; $("#cv-kaggle").textContent = CONFIG.kaggle ? "· " + CONFIG.kaggle : "";
+CONFIG.membres.forEach(([nom, mail, uni, grau]) => { const d = document.createElement("div"); d.className = "mono"; d.style.cssText = "font-size:14.5px;color:var(--ink-2)";
+  d.innerHTML = `<b style="font-weight:600">${nom}</b> · ${grau || CONFIG.grau} · ${uni || CONFIG.universitat}` + (mail ? ` · <span class="acc">${mail}</span>` : ""); $("#cv-membres").appendChild(d); });
 const ghShort = CONFIG.github.replace(/^https?:\/\//, "");
 [["#cv-gh", ghShort], ["#gh-refs", ghShort]].forEach(([s, t]) => { const a = $(s); a.href = CONFIG.github; a.textContent = t; });
 $("#gh-ens").href = CONFIG.github + "/blob/main/Scripts/12_filtre_extrems.R";
+$("#gh-base").href = CONFIG.github + "/blob/main/Scripts/11_boosting_superlearner.R";
 $("#ia-txt").textContent = CONFIG.ia;
 $("#cv-copy").addEventListener("click", async () => {
   const b = $("#cv-copy");
@@ -780,9 +854,9 @@ $$("#ch-meta .br").forEach(r => hover(r, () => `<b>${BLOCS[r.dataset.i][0]}</b><
 
 /* ---------- §4 validació ---------- */
 const VAL = [
-  { t: "El train (6.034 viatges) es parteix una sola vegada: <b>80% train intern</b> i <b>20% test intern</b>, amb els viatges idèntics sempre al mateix costat. El test intern no es toca fins al final.", segs: [["tr", 80, "Train intern · 4.833"], ["ho", 20, "Test intern · 1.201"]], cyc: 0 },
+  { t: "El train (6.034 viatges) es parteix una sola vegada: <b>80% train intern</b> i <b>20% test intern</b>, amb els viatges idèntics sempre al mateix costat.", segs: [["tr", 80, "Train intern · 4.833"], ["ho", 20, "Test intern · 1.201"]], cyc: 0 },
   { t: "Dins del train intern, <b>10-fold CV</b> per triar els hiperparàmetres de cada model. Després comparem l'RMSE del train intern amb el del test intern per detectar <b>overfitting</b>.", segs: null, cyc: 1 },
-  { t: "Sobre <b>tot el train</b>, 10-fold CV: cada viatge el prediu un model que no l'ha vist (<b>OOF</b>). És l'estimació principal de l'error i la base per combinar models.", segs: null, cyc: 2 },
+  { t: "Sobre <b>tot el train</b>, 10-fold CV: cada viatge el prediu un model que no l'ha vist (<b>OOF</b>). És la nostra estimació de l'error.", segs: null, cyc: 2 },
   { t: "Amb els hiperparàmetres triats, el <b>model final</b> s'entrena amb tot el train i prediu els 1.509 viatges de <b>test.csv</b> per a Kaggle.", segs: [["tr", 80, "Tot el train · 6.034"], ["va", 20, "test.csv · 1.509"]], cyc: 0 }
 ];
 let vTimer = null, vStep = 0, vFold = 0;
@@ -798,15 +872,45 @@ function drawVal(i) {
 }
 segGroup($("#s7"), "v", drawVal); drawVal(0);
 
-/* ---------- §5 camí fins al model final ---------- */
-const FI = { mit: ["Mitjana de l'RMSE entre 10 grups (euros)", 240, 1], var: ["Variància de l'RMSE entre 10 grups (euros²)", 1300, 0], rmse: ["RMSE de validació creuada (euros)", 240, 1] };
-function drawFinal(k) {
-  const M = DATA.final.models, [lbl, mx, dg] = FI[k], best = Math.min(...M.map(m => m[k])); $("#fi-lbl").textContent = lbl;
-  if (!$("#ch-final").children.length) $("#ch-final").innerHTML = M.map((m, i) => `<div class="br" data-i="${i}"><span>${m.m}</span><span class="tr"><span class="fl" style="display:block;animation-delay:${i * 60}ms"></span></span><span class="vl"></span></div>`).join("");
-  $$("#ch-final .br").forEach(r => { const v = M[r.dataset.i][k]; r.classList.toggle("win", v === best); $(".fl", r).style.width = v / mx * 100 + "%"; $(".vl", r).textContent = fmt(v, dg); });
-}
-drawFinal("mit"); segGroup($("#s8"), "fi", drawFinal);
-$$("#ch-final .br").forEach(r => hover(r, () => { const m = DATA.final.models[r.dataset.i]; return `<b>${m.m}</b><br>mitjana ${fmt(m.mit)} · variància ${fmt(m.var, 0)}<br>desv. típica ${fmt(m.sd)} · MAE ${fmt(m.mae)}`; }));
+/* ---------- §5 taula de tots els models ---------- */
+const D2 = JSON.parse(document.getElementById("dades2").textContent);
+(function taula() {
+  const T = D2.taula, cvMin = Math.min(...T.map(r => r[6]));
+  let h = ["Model", "Train intern", "Test intern", "RMSE CV", "", "Variància", "MAE"].map((t, i) => `<span class="h${i && i !== 4 ? " n" : ""}">${t}</span>`).join("");
+  T.forEach((r, i) => {
+    const [pas, nm, es, tr, cvi, te, cv, mit, va, mae] = r, c = nm.startsWith("Boosting + filtre") ? " hl" : "", w = cv === cvMin ? " win" : "";
+    const d = v => v == null ? '<span class="dim">—</span>' : fmt(v, 1);
+    h += `<span class="nm rw${c}" data-i="${i}">${nm}</span><span class="n rw${c}" data-i="${i}">${d(tr)}${nm === "KNN ponderat" ? "*" : ""}</span><span class="n rw${c}" data-i="${i}">${d(te)}</span>`
+      + `<span class="n rw${c}${w}" data-i="${i}">${fmt(cv, 1)}</span><span class="bb rw${c}" data-i="${i}"><i class="${w ? "w" : ""}" style="width:${Math.round(cv / 240 * 100)}%"></i></span>`
+      + `<span class="n rw${c}" data-i="${i}">${fmt(va, 0)}</span><span class="n rw${c}" data-i="${i}">${fmt(mae, 1)}</span>`;
+  });
+  $("#tb-models").innerHTML = `<div class="tbm s">${h}</div>`;
+  $$("#tb-models .rw").forEach(c => hover(c, () => { const r = T[c.dataset.i]; return `<b>${r[1]}</b><br>${r[2]}<br>Mitjana ${fmt(r[7], 1)} · R² ${fmt(r[10], 3)}`; }));
+})();
+
+/* ---------- §6 desacord entre models als viatges amb alarma ---------- */
+const NOMM = { xgb_arrel: "XGBoost √y", xgb_log: "XGBoost log y", gbm_arrel: "GBM √y", gbm_log: "GBM log y", gbm_brut: "GBM y", rf: "Random Forest", enet_log: "Elastic Net log y", svr_log: "SVR log y" };
+const ORD = n => n + ({ 1: "r", 2: "n", 3: "r", 4: "t" }[n] || "è");   // ordinals en català
+(function desacord() {
+  const R = D2.desacord, f = frame($("#ch-desacord"), 700, 360, { l: 128, r: 96, t: 18, b: 44 });
+  const x = lin(2200, 6500, f.m.l, f.W - f.m.r), rh = f.ih / R.length;
+  axX(f, x, [2500, 3500, 4500, 5500, 6500], v => fmt(v, 0), "euros");
+  const g = el("g", { class: "ax" }, f.svg);
+  [2500, 3500, 4500, 5500, 6500].forEach(t => el("line", { x1: x(t), x2: x(t), y1: f.m.t, y2: f.H - f.m.b, class: "gridl" }, g));
+  R.forEach((r, i) => {
+    const yy = f.m.t + rh * (i + .5), v = Object.values(r.p), mn = Math.min(...v), mx = Math.max(...v), key = r.id === "006962";
+    el("text", { x: f.m.l - 14, y: yy - 3, "text-anchor": "end", style: `font:600 15px var(--f-mono);fill:var(${key ? "--accent" : "--ink"})` }, f.svg).textContent = r.id;
+    el("text", { x: f.m.l - 14, y: yy + 15, "text-anchor": "end", style: "font:500 12px var(--f-mono);fill:var(--muted)" }, f.svg).textContent = r.nits + " nits";
+    el("line", { x1: x(mn), x2: x(mx), y1: yy, y2: yy, style: `stroke:var(${key ? "--accent" : "--line"});stroke-width:${key ? 3 : 2}` }, f.svg);
+    Object.entries(r.p).sort((a, b) => (a[0] === "gbm_log") - (b[0] === "gbm_log")).forEach(([k, p]) => {
+      const gl = k === "gbm_log", c = el("circle", { cx: x(p), cy: yy, r: gl ? 8 : 6, class: "pt " + (gl ? "f0" : "f2"), style: gl ? "" : "opacity:.85" }, f.svg);
+      hover(c, () => `<b>VIAJE_${r.id}</b> · ${NOMM[k]}<br>${fmt(p, 0)} €`);
+    });
+    el("text", { x: f.W - f.m.r + 14, y: yy - 3, style: `font:600 17px var(--f-mono);fill:var(${key ? "--accent" : "--ink"})` }, f.svg).textContent = ORD(r.rang);
+    el("text", { x: f.W - f.m.r + 14, y: yy + 15, style: "font:500 12px var(--f-mono);fill:var(--muted)" }, f.svg).textContent = "desv. " + fmt(r.sd, 0) + " €";
+  });
+  $("#lg-desacord").innerHTML = `<span><i class="sw0" style="height:9px;width:9px;border-radius:50%"></i>GBM log y (el model del filtre)</span><span><i class="sw2" style="height:9px;width:9px;border-radius:50%"></i>els altres 7 models</span><span>de 1.509 viatges de test</span>`;
+})();
 
 /* ---------- §6 pesos ---------- */
 const NOMP = { xgb_brut: "XGBoost y", xgb_arrel: "XGBoost √y", xgb_cubica: "XGBoost ∛y", xgb_log: "XGBoost log y", gbm_brut: "GBM y", svr_log: "SVR log y" };
@@ -819,10 +923,18 @@ function fit() {
   const w = d.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = d.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   document.documentElement.style.setProperty("--s", Math.max(.1, Math.min(w / 1600, h / 900)));
 }
+const PNOM = p => (CONFIG.ponents[p - 1] || "Ponent " + p);
+const GUIO = id => (D2.guio[id] || "").replace(/\{P(\d)\}/g, (m, p) => PNOM(+p));
+function paintNotes() {
+  const s = slides[cur], nx = slides[cur + 1], p = +s.dataset.p, rel = D2.relleu[s.id];
+  $("#notes").innerHTML = `<div class="nh"><span>Parla: <b style="color:var(--ink)">${PNOM(p)}</b> · ${s.dataset.t} s · ${String(cur + 1).padStart(2, "0")} ${s.dataset.title}</span><button class="nb" id="notes-x" type="button" aria-label="Tancar guió">×</button></div><p>${GUIO(s.id)}</p>`
+    + (nx && +nx.dataset.p !== p ? `<div class="hand">Relleu → ${rel ? rel.replace(/\{P(\d)\}/g, (m, q) => PNOM(+q)) : "a la diapositiva següent parla " + PNOM(+nx.dataset.p) + "."}</div>` : "");
+  $("#notes-x").addEventListener("click", () => $("#notes").hidden = true);
+}
 function updateUI() {
   const s = slides[cur]; $("#cnt").textContent = (cur + 1) + " / " + N;
-  const T = slides.slice(0, cur + 1).reduce((a, q) => a + +q.dataset.t, 0);
-  $("#where").innerHTML = `<b>${s.dataset.sec}</b> · ${s.dataset.title} · ${s.dataset.t} s (acabar al minut ${Math.floor(T / 60)}:${String(T % 60).padStart(2, "0")})`;
+  paintNotes();
+  $("#where").innerHTML = `<b>${s.dataset.sec}</b> · ${s.dataset.title}`;
   $("#prog").style.setProperty("--p", ((cur + 1) / N * 100) + "%");
   $$("#idx button[data-i]").forEach(b => b.classList.toggle("cur", +b.dataset.i === cur));
 }
@@ -844,7 +956,7 @@ document.addEventListener("keydown", e => {
   else if (["ArrowLeft", "PageUp"].includes(k)) { e.preventDefault(); prev(); }
   else if (k === "Home") go(0); else if (k === "End") go(N - 1);
   else if (k === "i" || k === "I") toggleIdx(); else if (k === "t" || k === "T") toggleTimer(); else if (k === "r" || k === "R") resetTimer();
-  else if (k === "f" || k === "F") fullscreen(); else if (k === "Escape") $("#idx").hidden = true;
+  else if (k === "f" || k === "F") fullscreen(); else if (k === "g" || k === "G") toggleNotes(); else if (k === "Escape") { $("#idx").hidden = true; $("#notes").hidden = true; }
 });
 let sx = null, sy = null;
 stage.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; });
@@ -855,11 +967,40 @@ window.addEventListener("hashchange", fromHash);
 /* índex */
 (function () {
   const idx = $("#idx"); let h = `<div class="row" style="justify-content:space-between;align-items:center"><b style="font:600 18px var(--f-disp)">Índex</b><button class="nb" id="idx-x" type="button" aria-label="Tancar">×</button></div>`, last = "";
-  slides.forEach((s, i) => { if (s.dataset.sec !== last) { h += `<h4>${s.dataset.sec}</h4>`; last = s.dataset.sec; } h += `<button type="button" data-i="${i}"><span>${String(i + 1).padStart(2, "0")}</span>${s.dataset.title}</button>`; });
-  h += `<div class="keys">← → · espai: navegar<br>I: índex · T: temporitzador · R: reiniciar<br>F: pantalla completa · D: clar / fosc</div>`;
+  slides.forEach((s, i) => { if (s.dataset.sec !== last) { h += `<h4>${s.dataset.sec}</h4>`; last = s.dataset.sec; } h += `<button type="button" data-i="${i}"><span>${String(i + 1).padStart(2, "0")}</span>${s.dataset.title}<span class="sp">${CONFIG.ponents[+s.dataset.p - 1] ? PNOM(+s.dataset.p).split(" ")[0] : "P" + s.dataset.p}</span></button>`; });
+  const Ttot = slides.reduce((a, q) => a + +q.dataset.t, 0), T1 = slides.filter(q => q.dataset.p === "1").reduce((a, q) => a + +q.dataset.t, 0);
+  const sense = CONFIG.membres.filter(m => !m[1]).length, mm = v => Math.floor(v / 60) + ":" + String(v % 60).padStart(2, "0");
+  const CHK = [
+    [true, "Portada: títol, grup i ID de Kaggle, GitHub (1)"],
+    [sense === 0, sense ? `Portada: falten ${sense} correus dels membres (CONFIG.membres)` : "Portada: nom, universitat, grau i correu de cada membre (1)"],
+    [true, "§1 Negoci: problema, objectius i KPIs, 1 diapositiva (2)"],
+    [true, "§2 CRISP-DM amb responsables, 1 diapositiva (3)"],
+    [true, "§3 Missings, outliers, duplicats i AED (4) · FE i metadades (5)"],
+    [true, "§4 Validació, predictors i balanceig, 1 diapositiva (6)"],
+    [true, "§5 Tots els models: KPIs, train i test intern; configuració al passar el ratolí (7)"],
+    [true, "§6 Guanyador: estratègia, predictors, paràmetres, GitHub, KPIs (8–10)"],
+    [true, "Verificació de sobreajust (7, 8)"],
+    [true, "Conclusions (12) · Referències i declaració d'IA (13)"],
+    [Ttot <= 570, `Temps: ${mm(Ttot)} de 10:00 (${PNOM(1)} ${mm(T1)} · ${PNOM(2)} ${mm(Ttot - T1)})`],
+    [CONFIG.ponents.every(Boolean), CONFIG.ponents.every(Boolean) ? "Ponents: noms posats" : "Ponents: falta un nom a CONFIG.ponents"]];
+  h += `<h4>Normativa de la defensa</h4><ul class="chk">${CHK.map(([ok, t]) => `<li><span class="${ok ? "ok" : "ko"}">${ok ? "✓" : "!"}</span><span>${t}</span></li>`).join("")}</ul>`;
+  h += `<div class="row" style="margin-top:12px"><button class="nb" id="b-print" type="button" style="width:auto">Imprimir el guió</button></div>`;
+  h += `<div class="keys">← → · espai: navegar<br>I: índex i normativa · G: guió del ponent<br>T: temporitzador · R: reiniciar<br>F: pantalla completa · D: clar / fosc</div>`;
   idx.innerHTML = h; $$("button[data-i]", idx).forEach(b => b.addEventListener("click", () => { go(+b.dataset.i); idx.hidden = true; }));
   $("#idx-x").addEventListener("click", () => idx.hidden = true);
+  $("#b-print").addEventListener("click", imprimeixGuio);
 })();
+function imprimeixGuio() {
+  let h = `<h1>Guió de la defensa · ${CONFIG.grup}</h1><div class="meta">${PNOM(1)}: diapositives ${slides.map((q, i) => q.dataset.p === "1" ? i + 1 : null).filter(Boolean).join(", ")} · ${PNOM(2)}: ${slides.map((q, i) => q.dataset.p === "2" ? i + 1 : null).filter(Boolean).join(", ")} · total ${slides.reduce((a, q) => a + +q.dataset.t, 0)} s de 600</div>`;
+  let acc = 0;
+  slides.forEach((q, i) => { acc += +q.dataset.t; const rel = D2.relleu[q.id];
+    h += `<section><h3>${String(i + 1).padStart(2, "0")} · ${q.dataset.title} — ${PNOM(+q.dataset.p)} · ${q.dataset.t} s (acabar al ${Math.floor(acc / 60)}:${String(acc % 60).padStart(2, "0")})</h3><p>${GUIO(q.id)}${rel ? " <b>" + rel.replace(/\{P(\d)\}/g, (m, p) => PNOM(+p)) + "</b>" : ""}</p></section>`; });
+  $("#guio-print").innerHTML = h; root.classList.add("pg-notes");
+  const fi = () => { root.classList.remove("pg-notes"); removeEventListener("afterprint", fi); }; addEventListener("afterprint", fi);
+  window.print();
+}
+function toggleNotes() { $("#notes").hidden = !$("#notes").hidden; }
+$("#b-notes").addEventListener("click", toggleNotes);
 function toggleIdx() { $("#idx").hidden = !$("#idx").hidden; }
 $("#b-idx").addEventListener("click", toggleIdx);
 
