@@ -19,6 +19,7 @@
 \graphicspath{{figures/}{../resultats_models/}}
 \input{taules/valors.tex}
 \input{taules/valors_final.tex}
+\input{taules/valors_desacord.tex}
 
 \title{Predicció de la despesa total d'un viatge (\texttt{GASTOFI\_TOTAL})\\[4pt]
 \large Preprocessament, models estudiats a l'assignatura i model guanyador}
@@ -130,7 +131,7 @@ responsable dins de l'equip.
     2. Comprensió de les dades & \texttt{01} (seccions 1--4): EDA, errors, duplicats & Ernest Juncosa \\
     3. Preparació de les dades & \texttt{01} (seccions 5--10): missings, outliers, FE & Daniela Pertegás \\
     4. Modelització & \texttt{02}--\texttt{06}: KNN, CART, RF, XGBoost, GBM & David Fornons i Joel Filella \\
-    5. Avaluació & \texttt{07}, \texttt{09}--\texttt{13}: ensembles, model final, validació & Martí Casals \\
+    5. Avaluació & \texttt{07}, \texttt{09}--\texttt{14}: ensembles, model final, validació & Martí Casals \\
     6. Desplegament & submissions a Kaggle, GitHub, informe i presentació & Tot l'equip \\
     \bottomrule
   \end{tabular}
@@ -548,9 +549,23 @@ els últims models són petites comparades amb la desviació entre grups (uns \B
 \end{itemize}
 RMSE de CV: \textbf{\BstRMSE{}~€} (MAE \BstMAE{}~€). Mitjana entre grups \BstMitj{}~€ i variància \BstVar{}.
 
-\subsection{Filtre de viatges extrems (\texttt{12\_filtre\_extrems.R})}\label{sec:filtre}
-El filtre salta quan un viatge és a Amèrica, en avió, de 14 nits o més i amb allotjament de pagament. Al test
-salta en 4 viatges, que prediu un GBM sobre $\log y$ en lloc del model general.
+\subsection{Filtre de viatges extrems (\texttt{12\_filtre\_extrems.R} i \texttt{14\_desacord\_models.R})}\label{sec:filtre}
+\textbf{Com trobem els viatges extrems: on els models no es posen d'acord.} Per a cada viatge calculem la
+desviació típica de les prediccions dels 8 models base del SuperLearner (\texttt{09}). El desacord típic és de
+\DesTipic~€. Quan és molt gran, el viatge cau en una zona amb poques dades semblants i cada model extrapola
+a la seva manera.
+\begin{enumerate}
+  \item \textbf{Al train, el desacord avisa de l'error.} Amb prediccions fora de fold, la correlació entre el
+  desacord i l'error absolut és de \DesCor. L'1\% de viatges amb més desacord té un RMSE de \DesTopU~€ (la resta,
+  \DesResta~€) i el \DesOutTop\% són outliers (la resta, el \DesOutResta\%). El 5\% amb més desacord acumula el
+  \DesPartErr\% de l'error quadràtic.
+  \item \textbf{Al test, els de dalt comparteixen perfil.} Entre els \DesNTest{} viatges de test, els que tenen
+  més desacord són viatges a Amèrica, en avió, de 14 nits o més i amb allotjament de pagament (el VIAJE\_006962
+  és el \DesRangB{}r). Aquest perfil és l'\textbf{alarma} del filtre: salta en 4 viatges del test (rangs
+  \DesRangA, \DesRangB, \DesRangC{} i \DesRangD) i en 19 del train, tots dins del 5\% amb més desacord.
+  \item \textbf{Quan salta l'alarma}, el viatge el prediu un GBM sobre $\log y$ (2.000 arbres, profunditat 7,
+  \emph{shrinkage} 0,05), que multiplica els efectes i s'atreveix a predir més amunt. La resta, el model \texttt{11}.
+\end{enumerate}
 
 \textbf{Factor real 1: aquest perfil és d'outliers.} Amb la regla $|z|>3$ del laboratori, només el \PctOut\% dels
 viatges de train són outliers (\NOut). Dels \NAlarma{} viatges amb el perfil del filtre ho són el
@@ -562,25 +577,27 @@ allotjament de pagament i el \PctOutNits\% duren 14 nits o més.
 \PendentLog{} en escala logarítmica). Per això té sentit modelar aquests viatges en $\log y$, on els efectes es
 multipliquen en lloc de sumar-se.
 
-\textbf{D'on surt la idea i quins límits té.} Vam buscar aquest perfil mirant on discrepen més els models al test (el VIAJE\_006962
-hi surt entre els primers). La validació
-creuada no millora amb el filtre (passa de \BstRMSE{} a \FilRMSE{}~€), i la millora al leaderboard públic ve gairebé
-tota d'aquest viatge.
-
-\subsection{Dos models: el de Kaggle i el de les mesures internes}
+\subsection{Validació i decisió: el de Kaggle i el de les mesures internes}
+Hem validat el filtre de diverses maneres. Guanya a Kaggle i perd a totes les validacions internes:
 \begin{table}[H]
   \centering\footnotesize
-  \begin{tabular}{lrrrr}
+  \begin{tabular}{lrr}
     \toprule
-    Model & Mitjana folds & Variància & RMSE de CV & Leaderboard públic \\ \midrule
-    \textbf{Boosting + filtre (12), model final} & \FilMitj & \FilVar & \FilRMSE & \textbf{154,82} \\
-    Boosting sense filtre (11), alternativa & \BstMitj & \BstVar & \textbf{\BstRMSE} & 182,43 \\ \bottomrule
+    RMSE (€) & Sense filtre (\texttt{11}) & Amb filtre (\texttt{12}) \\ \midrule
+    CV per grups & \textbf{\BstRMSE} & \FilRMSE \\
+    Mitjana entre els 10 grups & \textbf{\BstMitj} & \FilMitj \\
+    Variància entre els 10 grups & \textbf{\BstVar} & \FilVar \\
+    Els 19 viatges d'alarma del train & \textbf{\AlRMSEbst} & \AlRMSEgbm \\
+    12 alternatives fetes només amb train (script \texttt{11}) & \textbf{\BstRMSE} & de +\AltMin{} a +\AltMax \\
+    Leaderboard públic de Kaggle & 182,43 & \textbf{154,82} \\ \bottomrule
   \end{tabular}
-  \caption{El model que defensem a Kaggle i el que triaríem amb les mesures internes (RMSE en euros).}
+  \caption{Validació del filtre. Als viatges d'alarma del train, el GBM en log prediu \AlBiaix~€ de més de mitjana.}
   \label{tab:dos}
 \end{table}
-Ens quedem amb el model amb filtre perquè és el millor a Kaggle. Si el model s'hagués de fer servir amb viatges
-nous, triaríem el \texttt{11}: té menys error i menys variància a la validació creuada.
+El leaderboard públic puntua uns \NLB{} viatges, i un sol viatge el pot moure desenes d'euros (secció següent): la
+millora a Kaggle ve gairebé tota de pocs viatges extrems. Per a la competició ens quedem el model \textbf{amb filtre},
+que és el que puntua. Si el model s'hagués de fer servir amb viatges nous, triaríem el \texttt{11}: té menys error i
+menys variància a totes les validacions internes.
 
 %===============================================================================
 \section{Resultats a Kaggle i variabilitat}
@@ -631,7 +648,7 @@ quins factors encareixen un viatge.
 \end{itemize}
 
 \section*{Reproductibilitat}
-Els scripts s'executen en ordre (\texttt{01} a \texttt{13}) des de la carpeta
+Els scripts s'executen en ordre (\texttt{01} a \texttt{14}) des de la carpeta
 \texttt{Scripts}. Totes les llavors aleatòries estan fixades (123) i les particions són les
 mateixes per a tots els models. Temps aproximat en un portàtil de 12 nuclis: 01--04, pocs
 minuts cadascun; 05 (XGBoost), $\sim$25 minuts; 06 (GBM), $\sim$20 minuts; 09, $\sim$16 minuts; 11 i 12, 1--2 minuts cadascun; la resta, segons.

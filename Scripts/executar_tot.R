@@ -1,5 +1,5 @@
 # ==============================================================================
-#  executar_tot.R  -  Executa tot el projecte en ordre (de 01 a 13)
+#  executar_tot.R  -  Executa tot el projecte en ordre (de 01 a 14)
 # ------------------------------------------------------------------------------
 #  Cada script s'executa en un procés d'R nou (com si l'obríssim i el
 #  llancéssim a mà), en l'ordre correcte, i al final es mostra quant ha trigat
@@ -20,7 +20,8 @@ local({
 scripts <- c("01_preprocessing.R", "02_knn.R", "03_cart.R", "04_random_forest.R",
              "05_xgboost.R", "06_gbm.R", "07_ensemble.R", "08_figures_informe.R",
              "09_superlearner.R", "10_mescla_final.R", "11_boosting_superlearner.R",
-             "12_filtre_extrems.R", "13_resum_final.R")
+             "12_filtre_extrems.R", "13_resum_final.R",
+             "14_desacord_models.R")
 dir_logs <- file.path(DIR_SCRIPTS, "logs")
 dir.create(dir_logs, showWarnings = FALSE)
 rscript <- file.path(R.home("bin"), "Rscript")

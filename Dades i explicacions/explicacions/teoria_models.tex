@@ -581,20 +581,27 @@ Els cars es prediuen per sota i els barats per sobre (\emph{regressió cap a la 
 sempre que s'agrupa segons el valor \emph{real}, encara que el model estigui ben calibrat.
 
 %======================================================================
-\section{Model final (\texttt{11} i \texttt{12})}
+\section{Model final (\texttt{11}, \texttt{12} i \texttt{14})}
 L'ensemble de \texttt{07} és el punt de partida, però el model que presentem és posterior:
 \begin{itemize}
 \item \textbf{\texttt{11\_boosting\_superlearner.R}}: XGBoost en quatre escales, un GBM i una SVR, combinats amb NNLS.
 RMSE de CV 152,3 (mitjana entre els 10 grups 150,7; variància 574).
 \item \textbf{\texttt{12\_filtre\_extrems.R}}: el mateix model, però els viatges a Amèrica en avió, de 14 nits o més i amb
 allotjament de pagament els prediu un GBM en $\log y$. Leaderboard públic 154,82; RMSE de CV 155,6 (mitjana 153,7;
-variància 661). El perfil surt de mirar on discrepen més els models al test, no de la CV.
+variància 661). El perfil surt de mirar on discrepen més els 8 models del SuperLearner (\texttt{14\_desacord\_models.R}):
+al train, l'1\% amb més desacord té un RMSE de 658~€ contra 140. El filtre perd a totes les validacions internes i
+guanya a Kaggle: per a la competició ens quedem el \texttt{12}; per a viatges nous triaríem l'\texttt{11}.
 \end{itemize}
 La SVR ajusta una funció que ignora els errors de menys de $\varepsilon$ i penalitza els més grans amb un cost $C$; el
 nucli gaussià li permet captar relacions no lineals. L'explicació completa és a \texttt{informe\_models.pdf}.
 
 \section{Preguntes probables a la defensa}
 \begin{description}
+\item[D'on surt el filtre?] De mirar on els models no es posen d'acord. La desviació entre els 8 models avisa de l'error
+al train (correlació 0,56) i, al test, els viatges amb més desacord comparteixen el perfil Amèrica + avió + 14 nits o més +
+allotjament de pagament. Al train, els 19 viatges amb aquest perfil són tots outliers.
+\item[Per què us quedeu un model que perd a la CV?] Perquè la nota és Kaggle, on guanya (154,82 contra 182,43). Ho diem
+clar: amb viatges nous triaríem el model sense filtre, que guanya totes les validacions internes.
 \item[Què és l'OOF?] La predicció de cada fila feta pel model del fold que no la conté.
 \item[Per què RF millora el bagging?] Sorteja variables a cada node, baixa la correlació entre arbres i, amb això, la variància de la mitjana.
 \item[RF pot sobreajustar amb massa arbres?] Afegir arbres no; la profunditat i \texttt{min.node.size} sí que influeixen. El boosting sí que pot amb massa iteracions.

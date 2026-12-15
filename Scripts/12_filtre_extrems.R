@@ -9,9 +9,11 @@
 #  i al conjunt només ho és el 2% (script 13). L'error creix en proporció a la despesa,
 #  i per això aquests viatges es modelen en log.
 #
-#  D'on surt la idea: de mirar on discrepen més els models al test (VIAJE_006962
-#  hi surt entre els primers). No surt de la validació creuada. El filtre
-#  s'aplica igual a tots els viatges amb aquest perfil.
+#  D'on surt la idea: de mirar on els models no es posen d'acord (14_desacord_models.R).
+#  Al train, el desacord entre els 8 models del SuperLearner avisa de l'error, i al
+#  test els viatges amb més desacord comparteixen aquest perfil. El filtre s'aplica
+#  igual a tots els viatges amb el perfil. No millora la validació creuada (secció 4):
+#  per això també presentem el model sense filtre (11).
 #
 #  Cal haver executat abans 11_boosting_superlearner.R.
 # ==============================================================================

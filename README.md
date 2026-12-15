@@ -17,7 +17,7 @@ a partir de les característiques del viatge i del viatger. La mètrica és l'**
 | 🎤 **Presentació de la defensa** | [`presentacio/presentacio_defensa.html`](Dades%20i%20explicacions/presentacio/presentacio_defensa.html) (s'obre amb el navegador; tecla **G** = guió, **I** = índex) |
 | 📄 **Informe complet** | [`informe_models/informe_models.pdf`](Dades%20i%20explicacions/informe_models/informe_models.pdf) |
 | 📊 **Taula de tots els models** | [`resultats_models/resum_models.csv`](Dades%20i%20explicacions/resultats_models/resum_models.csv) |
-| ▶️ **Executar-ho tot** | `cd Scripts && Rscript executar_tot.R` (scripts 01 → 13, en ordre) |
+| ▶️ **Executar-ho tot** | `cd Scripts && Rscript executar_tot.R` (scripts 01 → 14, en ordre) |
 
 ---
 
@@ -43,7 +43,7 @@ Leaderboard públic de Kaggle: **154,82**.
 
 - **Mitjana i variància:** de l'RMSE en 10 grups de viatges, amb prediccions fora de fold (`13_resum_final.R`).
 - **El filtre** té un factor real: els 19 viatges de train amb aquest perfil són tots outliers (|z| > 3), i al
-  conjunt només ho és el 2%. La idea va sortir de mirar els viatges del test on els models discrepen més. La CV
+  conjunt només ho és el 2%. La idea va sortir de mirar on discrepen més els models (`14_desacord_models.R`). La CV
   empitjora una mica, i per això presentem també el model sense filtre (el que triaríem per a viatges nous).
 
 La taula completa (amb el train intern, la CV interna i el $R^2$) la genera
@@ -57,7 +57,7 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
 .
 ├── README.md
 ├── Scripts/                       # tot el codi, en ordre d'execució
-│   ├── executar_tot.R             # executa del 01 al 13 en ordre
+│   ├── executar_tot.R             # executa del 01 al 14 en ordre
 │   ├── 00_funcions_comunes.R      # funcions compartides i protocol de validació
 │   ├── 01_preprocessing.R         # EDA, neteja, missings, outliers, FE, particions
 │   ├── 02_knn.R                   # KNN (bàsic del lab + KNN ponderat)
@@ -71,7 +71,8 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
 │   ├── 10_mescla_final.R          # mitjana de 07 i 09
 │   ├── 11_boosting_superlearner.R # boosting optimitzat + SVR (alternativa)
 │   ├── 12_filtre_extrems.R        # MODEL FINAL: 11 + filtre de viatges extrems
-│   └── 13_resum_final.R           # mitjana i variància de l'RMSE de cada model
+│   ├── 13_resum_final.R           # mitjana i variància de l'RMSE de cada model
+│   └── 14_desacord_models.R       # on discrepen els models: d'on surt el filtre
 └── Dades i explicacions/
     ├── train.csv, test.csv        # dades de Kaggle (originals)
     ├── dades_preprocessades.rds   # sortida de 01 (entrada de 02-08)
@@ -113,7 +114,7 @@ cd Scripts
 Rscript executar_tot.R
 ```
 
-o un per un, en ordre (01 → 13). Cada script llegeix el que ha deixat l'anterior.
+o un per un, en ordre (01 → 14). Cada script llegeix el que ha deixat l'anterior.
 
 | Script | Temps aproximat* |
 |---|---|
@@ -125,7 +126,7 @@ o un per un, en ordre (01 → 13). Cada script llegeix el que ha deixat l'anteri
 | 07_ensemble.R, 08_figures_informe.R | segons |
 | 09_superlearner.R | 16 min |
 | 11_boosting_superlearner.R, 12_filtre_extrems.R | 1–2 min cadascun |
-| 10_mescla_final.R, 13_resum_final.R | segons |
+| 10_mescla_final.R, 13_resum_final.R, 14_desacord_models.R | segons |
 
 \* Portàtil de 12 nuclis. Totes les llavors estan fixades (`SEED = 123`), així
 que els resultats es reprodueixen exactament.
@@ -162,10 +163,11 @@ l'assignatura.
 4. **Models combinats** (`07`, `09`–`11`): SuperLearners amb pesos no negatius (NNLS),
    avaluats amb CV niada, més una regla de viatges bessons.
 5. **Model final** (`12`): el boosting de `11`, i un GBM en log per als viatges a Amèrica en
-   avió, de 14 nits o més i amb allotjament de pagament.
+   avió, de 14 nits o més i amb allotjament de pagament. El perfil surt de mirar on discrepen
+   més els models (`14`).
 
 **Sense fuites de dades:** els models s'entrenen només amb `train.csv`. L'única
-excepció és el perfil del filtre de `12`, explicada a dalt. Tot el
+decisió presa mirant el test és el perfil del filtre de `12`, explicada a dalt. Tot el
 que s'aprèn de les dades (imputació, categories, escalat, pesos de l'ensemble)
 s'estima només amb train.
 
