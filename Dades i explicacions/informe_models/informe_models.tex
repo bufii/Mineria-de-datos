@@ -462,7 +462,7 @@ s'avalua (taula~\ref{tab:comb}).
 \subsection{Regles de postprocés}
 \begin{itemize}
   \item \textbf{Duplicats exactes (1-NN a distància 0):} si un viatge de test és idèntic, en
-  les dades originals, a viatges de train, la seva predicció és la mitjana del target
+  les dades sense preprocessar, a viatges de train, la seva predicció és la mitjana del target
   d'aquests viatges. A train, 422 de les 423 files duplicades tenen exactament el mateix
   target. Com que els folds són per grups, la regla es valida deixant-ne un fora dins de cada
   grup de bessons: encerta amb un error absolut mitjà de \RegleMAE~€. Afecta \NTestBessons{}

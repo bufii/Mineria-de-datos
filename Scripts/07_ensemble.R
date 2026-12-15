@@ -16,7 +16,7 @@
 #     Perquè no ens enganyem, cada combinació s'avalua amb validació creuada
 #     NIADA: els pesos s'estimen sense el fold que després avaluem.
 #  3. Dues regles finals, també validades:
-#       - duplicats exactes: si un viatge de test és idèntic (dades originals) a
+#       - duplicats exactes: si un viatge de test és idèntic (dades sense preprocessar) a
 #         un o més de train, li posem la mitjana del seu target. És un KNN amb
 #         k = 1 i distància 0. A 01 vam veure que els duplicats de train tenen
 #         sempre el mateix target. Com que els folds són per grups, la regla es
@@ -42,7 +42,7 @@ folds <- D$particions$folds_complet
 pdf(file.path(DIR_RES, "ensemble_grafics.pdf"), width = 10, height = 6)
 
 
-# 1. RMSE A MÀ AMB LES DADES ORIGINALS =========================================
+# 1. RMSE A MÀ AMB LES DADES SENSE PREPROCESSAR ===============================
 titol("1. RMSE CALCULAT A MÀ AMB EL TARGET ORIGINAL (train.csv)")
 tr0 <- read.csv(file.path(DIR_DADES, "train.csv"), stringsAsFactors = FALSE, fileEncoding = "UTF-8")
 te0 <- read.csv(file.path(DIR_DADES, "test.csv"),  stringsAsFactors = FALSE, fileEncoding = "UTF-8")
@@ -115,7 +115,7 @@ print(round(setNames(comb_final$w, colnames(O)), 3)); cat("Intercept:", round(co
 
 # 3. REGLES DE POSTPROCÉS ======================================================
 titol("3. REGLES DE POSTPROCÉS (validades amb les mateixes particions)")
-## 3.1 Duplicats exactes (dades originals): 1-NN a distància 0 --------------------
+## 3.1 Duplicats exactes (dades sense preprocessar): 1-NN a distància 0 --------------------
 # Els folds són per grups (01, secció 10): un viatge i els seus bessons sempre
 # cauen al mateix fold, i per tant les OOF dels models ja tracten cada viatge com
 # si fos nou. La regla la validem a part deixant-ne un fora dins de cada grup

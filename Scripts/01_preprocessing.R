@@ -126,7 +126,7 @@ print(table(sapply(train_raw, class)))
 pct_buit <- sort(100 * colMeans(is.na(train_raw) | train_raw == ""), decreasing = TRUE)
 par(mar = c(4, 11, 3, 1))
 barplot(rev(pct_buit[pct_buit > 0]), horiz = TRUE, las = 1, cex.names = .5, col = "tomato",
-        main = "% de valors buits per variable (train, dades originals)", xlab = "%")
+        main = "% de valors buits per variable (train, abans de preprocessar)", xlab = "%")
 par(mar = c(5, 4, 4, 2) + .1)
 
 # La variable resposta és molt asimètrica (molts viatges barats i uns quants de
