@@ -8,22 +8,12 @@ a partir de les característiques del viatge i del viatger. La mètrica és l'**
 
 ---
 
-## ⭐ El més important (per als professors)
-
-| Què | On |
-|---|---|
-| 🏆 **Model final** | [`Scripts/12_filtre_extrems.R`](Scripts/12_filtre_extrems.R) (aplica el filtre sobre el boosting de [`11_boosting_superlearner.R`](Scripts/11_boosting_superlearner.R)) |
-| 📤 **Submission final** | [`submissions/submission_filtre_extrems.csv`](Dades%20i%20explicacions/submissions/submission_filtre_extrems.csv) · públic **154,82** |
-| 🎤 **Presentació de la defensa** | [`presentacio/presentacio_defensa.html`](Dades%20i%20explicacions/presentacio/presentacio_defensa.html) (s'obre amb el navegador; tecla **G** = guió, **I** = índex) |
-| 📄 **Informe complet** | [`informe_models/informe_models.pdf`](Dades%20i%20explicacions/informe_models/informe_models.pdf) |
-| 📊 **Taula de tots els models** | [`resultats_models/resum_models.csv`](Dades%20i%20explicacions/resultats_models/resum_models.csv) |
-| ▶️ **Executar-ho tot** | `cd Scripts && Rscript executar_tot.R` (scripts 01 → 14, en ordre) |
-
----
-
 ## Resultats
 
-**Model final:** SuperLearner de boosting amb un filtre per als viatges extrems (`12_filtre_extrems.R`).
+**Model final:** SuperLearner de boosting amb un filtre per als viatges extrems
+([`Scripts/12_filtre_extrems.R`](Scripts/12_filtre_extrems.R), sobre el model de
+[`Scripts/11_boosting_superlearner.R`](Scripts/11_boosting_superlearner.R)).
+Submission: [`submission_filtre_extrems.csv`](Dades%20i%20explicacions/submissions/submission_filtre_extrems.csv).
 Leaderboard públic de Kaggle: **154,82**.
 
 | Model | Script | Mitjana RMSE | Variància | RMSE CV | Públic |
@@ -86,9 +76,9 @@ l'script 07 a `Dades i explicacions/resultats_models/resum_models.csv`.
     ├── resultats_models/          # .rds i *_grafics.pdf de cada model + resum_models.csv
     ├── submissions/               # sub_<model>.csv: un per model base
     │                              # submission_<model>.csv: models combinats
-    │                              # ⭐ FINAL: submission_filtre_extrems.csv
-    ├── informe_models/            # ⭐ informe LaTeX (.tex, .pdf, figures/, taules/)
-    └── presentacio/               # ⭐ presentacio_defensa.html
+    │                              # final: submission_filtre_extrems.csv
+    ├── informe_models/            # informe LaTeX (.tex, .pdf, figures/, taules/)
+    └── presentacio/               # presentació de la defensa (HTML)
 ```
 
 ---
@@ -178,7 +168,7 @@ Teoria dels models (què fan, com es calculen, paràmetres i folds) i millores p
 [`teoria_models.pdf`](Dades%20i%20explicacions/explicacions/teoria_models.pdf) ·
 [`millores_possibles.pdf`](Dades%20i%20explicacions/explicacions/millores_possibles.pdf)
 
-Presentació de la defensa (HTML interactiu, versió clara i fosca; s'obre amb el navegador):
+Presentació de la defensa (HTML; s'obre amb el navegador, la tecla G mostra el guió i la I l'índex):
 [`Dades i explicacions/presentacio/presentacio_defensa.html`](Dades%20i%20explicacions/presentacio/presentacio_defensa.html)
 
 ---
